@@ -1,0 +1,92 @@
+// بلال: إضافة منتجات جديدة بدون مسح البيانات الحالية (على عكس seed.js).
+// تشغيل: npm run seed:more   (آمن للتكرار: يعمل upsert بالاسم)
+// النسب تقديرية، ومصادرها وسبب كل رقم موثّقة في docs/PRODUCTS-RESEARCH.md
+require('dotenv').config();
+const mongoose = require('mongoose');
+const Category = require('./models/Category');
+const Product = require('./models/Product');
+
+const L = (name, percent) => ({ kind: 'labor', name, percent });
+const E = (name, percent) => ({ kind: 'energy', name, percent });
+const O = (name, percent) => ({ kind: 'other', name, percent });
+const P = (name, percent) => ({ kind: 'product', ref: name, percent });
+
+const CATEGORIES = [
+  { name: 'حبوب', description: 'الذرة والقمح والأرز', order: 2 },
+  { name: 'أعلاف', description: 'خلطات تغذية الماشية والدواجن', order: 4 },
+  { name: 'دواجن وبيض', description: 'الفراخ اللاحمة والبيض', order: 6 },
+  { name: 'مخبوزات ومطاحن', description: 'الدقيق والخبز', order: 7 },
+];
+
+// الترتيب مهم: كل منتج بعد المنتجات اللي بيعتمد عليها
+const PRODUCTS = [
+  {
+    name: 'قمح', category: 'حبوب',
+    description: 'قمح مصري (موسم 2025/2026). تكلفة الفدان 32-37 ألف جنيه تقريبا، وإنتاجية 18-20 أردب. النسب محسوبة من منتصف نطاق كل بند: إيجار 13.5 ألف، تقاوي 2.75، أسمدة 5.5، مبيدات 1.5، حرث وتسوية 3، ري وسولار وعمالة 4.5، حصاد ودراس ونقل 3.75 (الإجمالي 34.5 ألف).',
+    assets: ['أرض زراعية', 'جرار', 'حصادة', 'شبكة ري'],
+    components: [
+      O('إيجار الأرض', 39.2), P('أسمدة', 15.9), O('تقاوي قمح معتمدة', 8), P('مبيدات', 4.3),
+      L('عمالة زراعة وري وتسوية', 9.7), L('عمالة حصاد ودراس', 5),
+      E('سولار (حرث وري وحصاد)', 17.9),
+    ],
+  },
+  {
+    name: 'دقيق بلدي (استخراج 82%)', category: 'مخبوزات ومطاحن',
+    description: 'دقيق من مطحنة، القمح هو البند الأكبر. تقدير: لا يوجد مصدر منشور بنسب التكلفة التفصيلية للمطاحن، فالأرقام تقديرية وتحتاج مراجعة.',
+    assets: ['مطحنة', 'صوامع قمح', 'شاحنات نقل'],
+    components: [P('قمح', 85), E('كهرباء المطحنة', 6), L('عامل مطحنة', 3), L('سائق نقل', 3), O('أجولة وتعبئة', 2), O('صيانة وقطع غيار', 1)],
+  },
+  {
+    name: 'علف دواجن', category: 'أعلاف',
+    description: 'خلطة علف دواجن. الذرة وفول الصويا حوالي 70% من مكونات العلف (الاتحاد العام لمنتجي الدواجن، إيجي إن 24/10/2026). باقي النسب تقدير.',
+    assets: ['مصنع علف', 'مطحنة', 'خلاط', 'صوامع'],
+    components: [P('ذرة', 50), P('فول صويا', 20), O('مركزات وفيتامينات وحجر جيري وزيوت', 22), L('عامل مصنع علف', 3), E('كهرباء', 3), L('سائق نقل', 2)],
+  },
+  {
+    name: 'دجاج لاحم', category: 'دواجن وبيض',
+    description: 'فراخ بيضاء لاحمة (عنبر 500 م2، حوالي 5000 طائر في الدورة، 5-6 دورات في السنة، حسب دراسة FAO 2022 للمنوفية والقليوبية). العلف حوالي 70% من التكلفة (اتحاد منتجي الدواجن 2026)، وعلميا 55-75%. باقي البنود تقدير.',
+    assets: ['عنبر دواجن', 'مراوح وتدفئة', 'مواسير مياه وعلافات'],
+    components: [P('علف دواجن', 70), O('كتاكيت عمر يوم', 12), O('أدوية وتحصينات', 4), L('عامل عنبر', 4), E('كهرباء وغاز تدفئة', 5), O('إيجار العنبر', 3), L('سائق نقل', 2)],
+  },
+  {
+    name: 'بيض مائدة', category: 'دواجن وبيض',
+    description: 'بيض من مزارع دجاج بياض. العلف حوالي 70% من تكلفة الإنتاج (اتحاد منتجي الدواجن 2026)، ودراسات دولية تعطي 55-85%. باقي البنود تقدير.',
+    assets: ['عنابر بطاريات', 'خطوط علف', 'فارزة بيض', 'ثلاجة'],
+    components: [P('علف دواجن', 70), O('دجاجات بياضة (تربية)', 10), L('عامل مزرعة', 6), E('كهرباء وتهوية', 4), O('أدوية وتحصينات', 3), O('كرتون وتعبئة', 4), L('سائق نقل', 3)],
+  },
+  {
+    name: 'خبز بلدي مدعم', category: 'مخبوزات ومطاحن',
+    description: 'رغيف عيش بلدي مدعم. تكلفة الرغيف 1.68 جنيه والمواطن يدفع 20 قرش (وزير التموين، الأهرام 21/10/2026). جوال دقيق 100 كجم ينتج حوالي 1450 رغيف، وأجرة التصنيع 4 جنيه للجوال (شعبة المخابز، الوفد 2024). تقدير: توزيع باقي البنود تقديري.',
+    assets: ['مخبز', 'فرن', 'ماكينة عجن', 'سيارة توزيع'],
+    components: [P('دقيق بلدي (استخراج 82%)', 60), L('خراط وفران وعامل عجن', 20), E('سولار وغاز للفرن', 8), O('خميرة وملح', 4), L('نقل من المطحنة للمخبز', 3), O('ضرائب ودمغة وفوارغ', 5)],
+  },
+];
+
+async function run() {
+  await mongoose.connect(process.env.MONGO_URI);
+  const cats = {};
+  for (const c of CATEGORIES) {
+    cats[c.name] = await Category.findOneAndUpdate({ name: c.name }, { $setOnInsert: c }, { upsert: true, new: true });
+  }
+  for (const p of PRODUCTS) {
+    const components = [];
+    for (const c of p.components) {
+      if (c.kind === 'product') {
+        const ref = await Product.findOne({ name: c.ref });
+        if (!ref) throw new Error(`المنتج ${c.ref} غير موجود (مطلوب لـ ${p.name}). شغّل seed.js الأول.`);
+        components.push({ kind: 'product', product: ref._id, percent: c.percent });
+      } else components.push(c);
+    }
+    const sum = components.reduce((s, c) => s + c.percent, 0);
+    if (Math.abs(sum - 100) > 0.01) throw new Error(`${p.name}: مجموع النسب ${sum} مش 100`);
+    await Product.findOneAndUpdate(
+      { name: p.name },
+      { name: p.name, category: cats[p.category]._id, description: p.description, assets: p.assets, components },
+      { upsert: true, new: true, runValidators: true }
+    );
+    console.log('OK', p.name);
+  }
+  await mongoose.disconnect();
+}
+
+run().catch((e) => { console.error(e); process.exit(1); });
