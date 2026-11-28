@@ -8,9 +8,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const requireAdmin = require('./auth');
+app.post('/api/auth/check', requireAdmin, (req, res) => res.json({ ok: true }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
-app.use('/api/categories', require('./routes/categories'));
-app.use('/api/products', require('./routes/products'));
+app.use('/api/categories', requireAdmin, require('./routes/categories'));
+app.use('/api/products', requireAdmin, require('./routes/products'));
 
 // Optional: serve built frontends in production (WEB_DIST / DASHBOARD_DIST)
 const serve = (mount, dir) => {
