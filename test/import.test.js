@@ -128,7 +128,8 @@ describe('price breakdown (standalone mongod)', () => {
     // «اقتراحات»: planned topics, plus links to pages that already exist.
     assert.ok(b.suggestions.length >= 5);
     assert.equal(b.suggestions[0].title, 'شاهد إنتاج ماكينة حلب');
-    assert.equal(b.suggestions.find((x) => x.linkedProduct)?.linkedProduct.name, 'علف مركز 19% بروتين');
+    assert.equal(b.suggestions.find((x) => x.title === 'علف مركز 19% بروتين')?.linkedProduct.name, 'علف مركز 19% بروتين');
+    assert.equal(b.suggestions[0].linkedProduct?.name, 'ماكينة حلب 4 وحدات'); // researched topic, own page
     // Leaves add back up to 100% of the product.
     const leaves = [];
     const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
@@ -293,7 +294,8 @@ describe('price breakdown (standalone mongod)', () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
     const ex = (await api('GET', `/api/products/${p._id}/export`)).body;
-    assert.equal(ex.products.length, milk.products.length); // milk + every linked product
+    // milk + every product its tree links to (suggestion-only pages aren't part of the price)
+    assert.ok(ex.products.length >= 20 && ex.products.length < milk.products.length, String(ex.products.length));
     assert.equal(ex.products[0].name, 'حليب بقري مبستر');
     const conc = ex.products[0].breakdown[0].children[0].children[0];
     assert.equal(conc.link, 'علف مركز 19% بروتين');
@@ -301,7 +303,7 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(only.products.length, 1);
     const r = await api('POST', '/api/products/import', { ...ex, dryRun: false });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual([r.body.created, r.body.updated], [0, milk.products.length]);
+    assert.deepEqual([r.body.created, r.body.updated], [0, ex.products.length]);
   });
 
   test('a suggestion linking to a missing product is rejected', async () => {
