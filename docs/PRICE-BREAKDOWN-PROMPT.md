@@ -112,7 +112,7 @@
      `API_URL=http://127.0.0.1:5090 DIST=/var/www/feasibility/web-app/dist node /var/www/feasibility/web-app/prerender/scripts/prerender.mjs`.
      ده بيكتب HTML حقيقي للرئيسية ولكل منتج (`/products/<id>.html`) و`sitemap.xml` و`llms.txt` و`llms-full.txt`.
      الباك إند بيعيد تشغيله لوحده بعد أي استيراد أو تعديل، بعد 15 ثانية.
-  4. **ما تلمسش nginx ولا SSL** من غير موافقة صاحب المشروع. التعديل الوحيد المتوافق عليه: تحويل 301 من `/products/<id>` لـ `/products/<id>.html` في `/etc/nginx/sites-available/feasibility.conf`. لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
+  4. **ما تلمسش nginx ولا SSL** من غير موافقة صاحب المشروع. التعديلات المتوافق عليها في `/etc/nginx/sites-available/feasibility.conf` (سيرفر feasibility بس): `try_files $uri $uri.html /index.html`، واللينكات القديمة `/products/<id>` و`.html` بتروح لـ `/api/redirect/product/<id>` اللي بيرد 301 لـ `/منتج/<slug>`. لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
 - **بعد النشر:** اتأكد إن الصفحة بتفتح فعلًا، وخد screenshot لو تقدر.
 - **تقريرك في الآخر:**
   - الـ commits.
@@ -132,7 +132,7 @@
   - «اقتراحات تشوفها».
 
 ## 9.1 SEO و GEO
-- كل صفحة منتج ليها نسخة HTML ثابتة على `/products/<id>.html`. فيها العنوان والوصف والـ canonical وOpen Graph وTwitter، وJSON-LD (Organization وWebSite وBreadcrumbList وDataset وFAQPage)، وملخص بالأرقام في جملتين، وجداول HTML، والشجرة كنص، والمصادر كلينكات.
+- رابط كل منتج `/منتج/<slug>`، والـ slug هو الاسم العربي بشَرَط (`حليب-بقري-مبستر`). بيتعمل لوحده مرة واحدة وما بيتغيّرش. كل منتج ليه نسخة HTML ثابتة: `dist/منتج/<slug>.html`. فيها العنوان والوصف والـ canonical وOpen Graph وTwitter، وJSON-LD (Organization وWebSite وBreadcrumbList وDataset وFAQPage)، وملخص بالأرقام في جملتين، وجداول HTML، والشجرة كنص، والمصادر كلينكات.
 - الملخص بيتكتب من `src/seo.js` (`summaryText`)، والصفحة وملفات llms.txt بيستخدموه هما الاتنين.
 - `robots.txt` بيسمح لكل الزواحف، ومنها GPTBot وClaudeBot وPerplexityBot وGoogle-Extended. لوحة التحكم `noindex`.
 - صور المنتجات مستضافة على الموقع نفسه في `public/img/<id>-500.webp` و`-120.webp`، بحقوقها.
