@@ -55,6 +55,8 @@ const productSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, unique: true },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     description: { type: String, default: '' },
+    // Product photo: an http(s) URL, or /api/uploads/<file> for one uploaded from the dashboard.
+    image: { type: String, trim: true },
     unit: { type: String, required: true, trim: true },
     status: { type: String, enum: ['draft', 'published'], default: 'draft' },
     // Published even though some node does not sum to 100%: the web shows it as "غير مكتمل".

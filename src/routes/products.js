@@ -2,7 +2,10 @@ const router = require('express').Router();
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
-const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions } = require('../services/breakdown');
+const path = require('path');
+const fs = require('fs/promises');
+const express = require('express');
+const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions, cleanImage } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
 const { endItems, allEndItems } = require('../services/endItems');
 const { exportProduct } = require('../services/exportProduct');
@@ -53,6 +56,7 @@ async function validateBody(body, selfId) {
     name: str(body.name),
     category: body.category,
     description: str(body.description),
+    image: cleanImage(body.image, label, errors),
     unit: str(body.unit),
     status: body.status || 'draft',
     incomplete: Boolean(body.incomplete),
@@ -161,6 +165,28 @@ router.get('/:id/ends/:reason', async (req, res) => {
   if (!out) return res.status(404).json({ message: 'المنتج غير موجود' });
   res.json(out);
 });
+
+// Upload a product photo from the dashboard (admin): raw image body, max 3MB.
+// Saved under UPLOAD_DIR and served at /api/uploads/<file>; the product's image points to it.
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads');
+const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+router.post(
+  '/:id/image',
+  express.raw({ type: Object.keys(IMAGE_TYPES), limit: '3mb' }),
+  async (req, res) => {
+    const ext = IMAGE_TYPES[(req.headers['content-type'] || '').split(';')[0].trim()];
+    if (!ext || !Buffer.isBuffer(req.body) || !req.body.length)
+      return res.status(400).json({ message: 'ابعت صورة jpg أو png أو webp (أقصى حجم 3MB)' });
+    const p = await Product.findById(req.params.id, '_id').lean();
+    if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    const file = `${p._id}-${Date.now()}.${ext}`;
+    await fs.writeFile(path.join(UPLOAD_DIR, file), req.body);
+    const image = `/api/uploads/${file}`;
+    await Product.updateOne({ _id: p._id }, { $set: { image } });
+    res.status(201).json({ image });
+  }
+);
 
 router.post('/', async (req, res) => {
   const { errors, doc } = await validateBody(req.body);

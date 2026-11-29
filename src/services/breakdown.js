@@ -134,6 +134,20 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
   return cleaned;
 }
 
+// Product image: http(s) URL or a file uploaded here (/api/uploads/...). '' clears it.
+function cleanImage(v, label, errors) {
+  if (v == null) return undefined;
+  const s = str(v);
+  if (!s) return '';
+  if (/^\/api\/uploads\/[\w.-]+$/.test(s)) return s;
+  let ok = false;
+  try {
+    ok = ['http:', 'https:'].includes(new URL(s).protocol);
+  } catch (_) {}
+  if (!ok) errors.push({ name: label, message: `image لازم تكون رابط http أو https: ${s.slice(0, 100)}` });
+  return s.slice(0, 2000);
+}
+
 // Cleans the «اقتراحات» list. linkKey: 'link' (import: product name) or 'linkedProduct' (admin: id).
 const MAX_SUGGESTIONS = 30;
 function cleanSuggestions(list, { label, errors, linkKey = 'linkedProduct', checkLink = () => true, selfName }) {
@@ -241,6 +255,7 @@ function computeBreakdown(product, linked = new Map()) {
       unit: product.unit,
       category: product.category,
       description: product.description,
+      image: product.image || undefined,
       status: product.status,
       reviewStatus: product.reviewStatus,
       incomplete: product.incomplete,
@@ -271,4 +286,4 @@ function linkedIds(nodes, out = new Set()) {
   return out;
 }
 
-module.exports = { cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };
+module.exports = { cleanImage, cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };

@@ -348,6 +348,29 @@ describe('price breakdown (standalone mongod)', () => {
     assert.match(r.body.errors[0].message, /اقتراح «موضوع»: المنتج المربوط "منتج مش موجود" مش موجود/);
   });
 
+  test('product image: URL through import, upload from the dashboard, served back', async () => {
+    const b = milkBatch();
+    b.products[0].image = 'ftp://bad';
+    assert.equal((await api('POST', '/api/products/import', b)).status, 400);
+    b.products[0].image = 'https://example.com/milk.jpg';
+    assert.equal((await api('POST', '/api/products/import', b)).status, 200);
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    assert.equal((await api('GET', `/api/products/${p._id}/breakdown`)).body.product.image, 'https://example.com/milk.jpg');
+
+    const png = Buffer.from('89504e470d0a1a0a', 'hex');
+    const up = (headers) => fetch(`${base}/api/products/${p._id}/image`, { method: 'POST', headers, body: png });
+    assert.equal((await up({ 'content-type': 'image/png' })).status, 401); // admin only
+    assert.equal((await up({ 'content-type': 'text/plain', authorization: 'Bearer admin-test-token' })).status, 400);
+    const r = await up({ 'content-type': 'image/png', authorization: 'Bearer admin-test-token' });
+    assert.equal(r.status, 201);
+    const { image } = await r.json();
+    assert.match(image, /^\/api\/uploads\/[0-9a-f]{24}-\d+\.png$/);
+    const served = await fetch(base + image);
+    assert.equal(served.status, 200);
+    assert.deepEqual(Buffer.from(await served.arrayBuffer()), png);
+    assert.equal((await Product.findById(p._id).lean()).image, image);
+  });
+
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne().lean();

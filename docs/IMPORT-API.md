@@ -44,6 +44,7 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
     "breakdownDate": "2026-11",               // date of the percentages
     "estimate": true,                         // default for nodes that don't set estimate
     "description": "…",
+    "image": "https://…/milk.jpg",           // optional product photo (http/https), "" clears it
     "sources": [{ "url": "https://…", "title": "…", "date": "2026-11-01", "note": "…" }],
     "breakdown": [ /* nodes, see below */ ],
     "suggestions": [                          // optional «اقتراحات تشوفها» at the end of the page
@@ -170,6 +171,13 @@ Status 200 on success, 400 on a validation error, 401 on a bad token.
 - `GET /api/products/import/:batchId` (same tokens): summary of the latest run of that batch, including `tokenName`.
 - `GET /api/products?category=<id|name>&q=&status=published&updatedSince=<ISO>&full=1`.
   Without `full=1` the tree and sources are left out.
+
+## Product image
+
+`image` is optional: an http(s) URL, or a photo uploaded from the dashboard (stored on the server and served at
+`/api/uploads/<file>`). Upload: `POST /api/products/:id/image` (admin token) with the raw image as the body and
+`Content-Type: image/jpeg|png|webp`, max 3MB; the dashboard shrinks photos to WebP ≤1600px first because nginx
+accepts at most 1MB per request.
 
 ## Suggestions («اقتراحات تشوفها»)
 

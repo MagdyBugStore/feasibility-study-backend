@@ -7,7 +7,7 @@ const ImportBatch = require('../models/ImportBatch');
 // the current database before the first write, so a batch either fully applies or
 // changes nothing. On a replica set the writes also run inside a transaction.
 
-const { cleanTree, cleanSource, publishError, cleanSuggestions } = require('./breakdown');
+const { cleanTree, cleanSource, publishError, cleanSuggestions, cleanImage } = require('./breakdown');
 
 const MAX_PRODUCTS = 2000;
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -129,6 +129,7 @@ async function validateBatch(body) {
       breakdownDate: str(p.breakdownDate) || undefined,
       estimate: p.estimate === true || p.estimate === 'true',
       description: p.description == null ? undefined : str(p.description),
+      image: cleanImage(p.image, label, errors),
       sources: Array.isArray(p.sources)
         ? p.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean)
         : undefined,
@@ -231,6 +232,7 @@ async function applyPlan(plan, { tokenName, session }) {
       set.submittedBy = p.submittedBy;
     }
     if (p.description !== undefined) set.description = p.description;
+    if (p.image !== undefined) set.image = p.image;
     if (p.sources !== undefined) set.sources = p.sources;
     const doc = await Product.findOneAndUpdate(
       { name: p.name },
