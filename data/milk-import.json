@@ -118,7 +118,8 @@
             {
               "name": "إيجار المزرعة",
               "percent": 10,
-              "estimate": true
+              "estimate": true,
+              "endReason": "rent"
             },
             {
               "name": "إيجار المعدات",
@@ -127,12 +128,14 @@
                 {
                   "name": "ماكينة حلب",
                   "percent": 60,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "rent"
                 },
                 {
                   "name": "خزان تبريد لبن",
                   "percent": 40,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "rent"
                 }
               ]
             }
@@ -190,7 +193,8 @@
             {
               "name": "إيجار عربية نقل مبردة",
               "percent": 33.33,
-              "estimate": true
+              "estimate": true,
+              "endReason": "rent"
             },
             {
               "name": "سواق",

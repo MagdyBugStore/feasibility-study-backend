@@ -1,9 +1,9 @@
 // Why a branch may END at a leaf.
-//   Stored (set by hand / import): labor, energy, profit.
+//   Stored (set by hand / import): labor, energy, profit, rent.
 //   Derived (never stored): scattered (< SCATTER_THRESHOLD % of the direct parent, wins over
 //   everything), linked (continues in another product's tree), pending (not an end yet).
-const END_REASONS = ['labor', 'energy', 'profit'];
-const VALID_ENDS = ['labor', 'energy', 'profit', 'scattered'];
+const END_REASONS = ['labor', 'energy', 'profit', 'rent'];
+const VALID_ENDS = ['labor', 'energy', 'profit', 'rent', 'scattered'];
 
 const scatterThreshold = () => {
   const t = Number(process.env.SCATTER_THRESHOLD);

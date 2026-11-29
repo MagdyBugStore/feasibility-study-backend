@@ -114,8 +114,8 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(b.children.find((n) => n.name === 'دعاية وتسويق').endReason, 'pending');
     const milker = raw.children.find((n) => n.name === 'العمالة').children[0];
     assert.equal(milker.endReason, 'labor');
-    // labor 4.95+3.3+4.2+2 + energy 4.8+4 + profit 5+2+3 (rounded child percents)
-    assert.ok(Math.abs(b.completeness - 33.25) < 0.01, String(b.completeness));
+    // labor 4.95+3.3+4.2+2 + energy 4.8+4 + profit 5+2+3 + rent 5.5+2.31+1.54+4 (rounded child percents)
+    assert.ok(Math.abs(b.completeness - 46.6) < 0.01, String(b.completeness));
     assert.equal(raw.endReason, undefined); // only leaves carry a reason
     // Leaves add back up to 100% of the product.
     const leaves = [];
