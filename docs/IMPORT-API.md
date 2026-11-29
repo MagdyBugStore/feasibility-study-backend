@@ -65,7 +65,7 @@ A branch may end for only 5 reasons. Every other leaf is **not an end**: the sit
 | `labor` | أجر عمالة | stored: direct human work (عامل حلب، سواق، عمالة المصنع) |
 | `energy` | طاقة | stored: electricity, diesel, gas, fuel |
 | `profit` | هامش ربح | stored: a party's profit, inside that party's own stage |
-| `rent` | إيجار | stored: rent of land, a building, equipment or a vehicle |
+| `rent` | إيجار | stored: the use of ANY equipment or place (land, farm, barn, factory, shop, warehouse, machine, tank, vehicle, fridge…), rented or owned (owned = depreciation). Never broken down further |
 | `scattered` | مشتّت | **derived, never sent**: the item is under `SCATTER_THRESHOLD` (default 1) % of its direct parent. Wins over any other reason |
 | `linked` | له تفصيل منفصل | **derived**: the leaf has `link`; it continues in that product's tree (not an end) |
 | `pending` | لسه محتاج تفصيل | **derived**: any other leaf (no reason or a non-end item such as feed, medicines, packaging) |
