@@ -107,8 +107,12 @@
 - **البيانات:** خد backup للداتابيز (`mongodump`) قبل أي data migration، والداتا القديمة **تتأرشف وما تتمسحش** (`products_legacy`).
 - **النشر:**
   1. انسخ الباك إند لـ `/var/www/feasibility/backend` (ما عدا `.env` و`node_modules`)، وبعدين `pm2 restart feasibility-api --update-env`.
-  2. انسخ `dist` بتاع الموقع والداشبورد لـ `web-app/dist` و`dashboard-app/dist`.
-  3. **ما تلمسش nginx ولا SSL.** لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
+  2. ابني الموقع بـ `npm run build` (بيعمل `dist/spa.html`)، وانسخ `dist` بتاع الموقع والداشبورد لـ `web-app/dist` و`dashboard-app/dist`.
+  3. انسخ `scripts/prerender.mjs` و`src/seo.js` لـ `/var/www/feasibility/web-app/prerender/` (بنفس الشكل: `scripts/` و`src/`)، وشغّل
+     `API_URL=http://127.0.0.1:5090 DIST=/var/www/feasibility/web-app/dist node /var/www/feasibility/web-app/prerender/scripts/prerender.mjs`.
+     ده بيكتب HTML حقيقي للرئيسية ولكل منتج (`/products/<id>.html`) و`sitemap.xml` و`llms.txt` و`llms-full.txt`.
+     الباك إند بيعيد تشغيله لوحده بعد أي استيراد أو تعديل، بعد 15 ثانية.
+  4. **ما تلمسش nginx ولا SSL.** لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
 - **بعد النشر:** اتأكد إن الصفحة بتفتح فعلًا، وخد screenshot لو تقدر.
 - **تقريرك في الآخر:**
   - الـ commits.
@@ -126,6 +130,12 @@
 - **تحت:**
   - «المصادر». **مفيش JSON ظاهر في الصفحة.**
   - «اقتراحات تشوفها».
+
+## 9.1 SEO و GEO
+- كل صفحة منتج ليها نسخة HTML ثابتة على `/products/<id>.html`. فيها العنوان والوصف والـ canonical وOpen Graph وTwitter، وJSON-LD (Organization وWebSite وBreadcrumbList وDataset وFAQPage)، وملخص بالأرقام في جملتين، وجداول HTML، والشجرة كنص، والمصادر كلينكات.
+- الملخص بيتكتب من `src/seo.js` (`summaryText`)، والصفحة وملفات llms.txt بيستخدموه هما الاتنين.
+- `robots.txt` بيسمح لكل الزواحف، ومنها GPTBot وClaudeBot وPerplexityBot وGoogle-Extended. لوحة التحكم `noindex`.
+- صور المنتجات مستضافة على الموقع نفسه في `public/img/<id>-500.webp` و`-120.webp`، بحقوقها.
 
 ## 10. تاريخ القرارات (من صاحب المشروع)
 1. الفكرة الأولى كانت «تكلفة المنتج أصلها إيه»، وده كان فهم غلط. المطلوب توزيع **سعر** المنتج، بنسب بس.

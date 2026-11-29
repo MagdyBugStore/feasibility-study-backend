@@ -9,6 +9,13 @@ const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, clean
 const { linkedTotals } = require('../services/linkedTotals');
 const { endItems, allEndItems } = require('../services/endItems');
 const { exportProduct } = require('../services/exportProduct');
+const { scheduleRegenerate } = require('../services/regenerate');
+
+// Any write here changes what the public pages show: rebuild them shortly after.
+router.use((req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', () => res.statusCode < 400 && scheduleRegenerate());
+  next();
+});
 
 const END_TYPES = ['labor', 'energy', 'rent', 'scattered', 'linked', 'pending'];
 

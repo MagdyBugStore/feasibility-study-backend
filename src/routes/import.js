@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const ImportBatch = require('../models/ImportBatch');
 const { runImport } = require('../services/importer');
+const { scheduleRegenerate } = require('../services/regenerate');
 const { requireImportToken, optionalImportToken, rateLimit } = require('../importAuth');
 
 // Mounted at /api/products/import (before the products router).
@@ -17,6 +18,7 @@ router.post('/', optionalImportToken, (req, res, next) => (req.isPublic ? public
       `products=${Array.isArray(req.body && req.body.products) ? req.body.products.length : 0} ` +
       `created=${b.created} updated=${b.updated} categoriesCreated=${b.categoriesCreated} errors=${b.errors.length}`
   );
+  if (result.status === 200 && !b.dryRun) scheduleRegenerate();
   res.status(result.status).json(b);
 });
 
