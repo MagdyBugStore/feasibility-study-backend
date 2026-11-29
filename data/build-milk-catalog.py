@@ -106,10 +106,17 @@ CATS = [
     {"name": "أدوية بيطرية"}, {"name": "خامات صناعية"},
 ]
 
+# Estimates with no published source are attributed to the model that made them (see the prompt, §5).
+MODEL = "Claude Sonnet 5.5"
+MODEL_SRC = {"title": f"تقدير {MODEL}", "date": "2026-11",
+             "note": "مفيش مصدر منشور لتوزيع البنود ده؛ النسب تقدير مبني على هيكل التكلفة المعتاد للنشاط في مصر"}
+OWNER_SRC = {"title": "صاحب المشروع", "date": "2026-11",
+             "note": "نسب المراحل والمجموعات الأساسية في شجرة الحليب، تقديرية (مدّاها صاحب المشروع)"}
+
 def product(name, cat, unit, desc, breakdown):
     return {"name": name, "category": cat, "unit": unit, "status": "published", "breakdownDate": "2026-11",
             "estimate": True, "description": desc,
-            "sources": [{"note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"}], "breakdown": breakdown}
+            "sources": [MODEL_SRC], "breakdown": breakdown}
 
 UREA = "سماد يوريا 46.5% نيتروجين"
 SSP = "سوبر فوسفات أحادي 15.5%"
@@ -413,7 +420,7 @@ researched = [
             L("عمالة الإنشاء", 30),
             R("استخدام معدات الإنشاء", 30),
         ]),
-    ]), "estimate": True, "sources": [SRC_RECLAIM, SRC_RECLAIM2]},
+    ]), "estimate": True, "sources": [SRC_RECLAIM, SRC_RECLAIM2, MODEL_SRC]},
 
     {**product(HEIFER, "ثروة حيوانية", "رأس",
         "تربية عجلة من الولادة لحد ما تولد وتبدأ تحلب (حوالي سنتين).", [
@@ -431,7 +438,7 @@ researched = [
         ]),
         G("إهلاك الحظيرة والمعدات", 12, [R("إهلاك الحظيرة", 60), R("معالف ومشارب", 40)]),
         G("مصاريف تانية", 6, [E("كهرباء ومياه", 50), TODO("فرشة ونشارة", 50, "لسه ملهاش شجرة")]),
-    ]), "sources": [SRC_HEIFER, SRC_HEIFER2]},
+    ]), "sources": [SRC_HEIFER, SRC_HEIFER2, MODEL_SRC]},
 
     product(CHEESE, "ألبان", "كيلو", "جبنة بيضاء طرية من لبن بقري خام، حوالي 4.5 لتر لبن للكيلو (تقدير).", [
         G("لبن خام", 68, raw_milk_children(), "حوالي 4.5 لتر لكل كيلو جبنة"),
@@ -466,7 +473,7 @@ researched = [
         ]),
         G("تصنيع (لحام وتشكيل)", 12, [L("لحّامين وفنيين", 45), R("استخدام ماكينات الورشة", 25), E("كهرباء اللحام", 15), P("ربح المصنع", 15)]),
         trader(8, "البائع النهائي", "وكيل معدات ألبان"),
-    ]), "sources": [SRC_TANK]},
+    ]), "sources": [SRC_TANK, MODEL_SRC]},
 
     product(TRUCK, "معدات", "عربية", "نص نقل بصندوق معزول ووحدة تبريد لنقل اللبن.", [
         G("الشاسيه", 60, [made_abroad(60, "حديد وموتور وكاوتش، لسه ملهمش شجرة"), import_customs(25), trader(15, "الوكيل")], "نص نقل"),
@@ -509,6 +516,9 @@ def set_life(nodes):
                 n["lifeYears"] = LIFE[n["name"]]
             elif n["name"] not in RENTAL_VALUE:
                 raise SystemExit(f"no useful life for rent item: {n['name']}")
+
+# Milk: the core tree's percents came from the owner; the deeper breakdowns are the model's.
+milk["sources"] = [OWNER_SRC, MODEL_SRC]
 
 for p in products + [milk]:
     set_life(p["breakdown"])
