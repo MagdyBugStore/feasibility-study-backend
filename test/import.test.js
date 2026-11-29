@@ -376,6 +376,29 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal((await Product.findById(p._id).lean()).image, image);
   });
 
+  test('Arabic slugs: set once on import, lookup by slug, old URL redirect', async () => {
+    await api('POST', '/api/products/import', milkBatch());
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    assert.equal(p.slug, 'حليب-بقري-مبستر');
+    assert.equal((await Product.findOne({ name: 'سماد يوريا 46.5% نيتروجين' }).lean()).slug, 'سماد-يوريا-46-5-نيتروجين');
+    // By slug, encoded like a browser sends it.
+    const b = (await api('GET', `/api/products/${encodeURIComponent('حليب-بقري-مبستر')}/breakdown`)).body;
+    assert.equal(b.product.name, 'حليب بقري مبستر');
+    assert.equal(b.product.slug, 'حليب-بقري-مبستر');
+    assert.equal(b.children[0].children[0].children[0].linkedProduct.slug, 'علف-مركز-19-بروتين');
+    // Renaming keeps the slug.
+    await Product.updateOne({ _id: p._id }, { $set: { name: 'حليب بقري مبستر كامل الدسم' } });
+    await api('POST', '/api/products/import', milkBatch({ batchId: 'again' }));
+    assert.equal((await Product.findById(p._id).lean()).slug, 'حليب-بقري-مبستر');
+    // Old URLs redirect.
+    for (const old of [String(p._id), `${p._id}.html`]) {
+      const r = await fetch(`${base}/api/redirect/product/${old}`, { redirect: 'manual' });
+      assert.equal(r.status, 301);
+      assert.equal(decodeURI(r.headers.get('location')), '/منتج/حليب-بقري-مبستر');
+    }
+    assert.equal((await api('GET', `/api/products/${encodeURIComponent('مش-موجود')}/breakdown`)).status, 404);
+  });
+
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne().lean();

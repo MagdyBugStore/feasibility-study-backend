@@ -53,6 +53,8 @@ const suggestionSchema = new mongoose.Schema(
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, unique: true },
+    // Arabic URL slug (/منتج/<slug>), set once by services/slug.js and kept when the name changes.
+    slug: { type: String, trim: true, unique: true, sparse: true },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     description: { type: String, default: '' },
     // Product photo: an http(s) URL, or /api/uploads/<file> for one uploaded from the dashboard.

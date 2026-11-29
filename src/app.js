@@ -14,6 +14,16 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/categories', requireAdmin, require('./routes/categories'));
 // Bulk import has its own tokens (IMPORT_API_TOKENS / IMPORT_API_TOKEN / ADMIN_TOKEN).
 app.use('/api/products/import', require('./routes/import'));
+// Old product URLs (/products/<id> and .html): nginx sends them here, we answer 301 to /منتج/<slug>.
+app.get('/api/redirect/product/:id', async (req, res) => {
+  const Product = require('./models/Product');
+  const { ensureSlug } = require('./services/slug');
+  const id = String(req.params.id).replace(/\.html$/, '');
+  const p = /^[0-9a-f]{24}$/i.test(id) ? await Product.findById(id, 'name slug status').lean() : null;
+  if (!p || p.status !== 'published') return res.redirect(301, '/');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.redirect(301, encodeURI(`/منتج/${p.slug || (await ensureSlug(p))}`));
+});
 // Uploaded product photos (public, long cache: every upload gets a new file name).
 app.use(
   '/api/uploads',

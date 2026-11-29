@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const ImportBatch = require('../models/ImportBatch');
+const { ensureSlug } = require('./slug');
 
 // Bulk import (issue #2, price-breakdown shape since the rebuild). Everything is validated in memory against the batch plus
 // the current database before the first write, so a batch either fully applies or
@@ -242,6 +243,7 @@ async function applyPlan(plan, { tokenName, session }) {
       { upsert: true, returnDocument: 'after', runValidators: true, ...opts }
     );
     ids[p.name] = doc._id;
+    await ensureSlug(doc, opts);
     (plan.existingProducts.has(p.name) ? updatedNames : createdNames).push(p.name);
   }
 

@@ -248,7 +248,7 @@ function computeBreakdown(product, linked = new Map()) {
         };
         if (n.linkedProduct) {
           const l = linked.get(String(n.linkedProduct));
-          if (l) node.linkedProduct = { id: String(l._id), name: l.name, unit: l.unit };
+          if (l) node.linkedProduct = { id: String(l._id), name: l.name, unit: l.unit, slug: l.slug };
         }
         if (kids) {
           const sum = kids.reduce((s, c) => s + c.percent, 0);
@@ -274,6 +274,7 @@ function computeBreakdown(product, linked = new Map()) {
     product: {
       id: String(product._id),
       name: product.name,
+      slug: product.slug,
       unit: product.unit,
       category: product.category,
       description: product.description,

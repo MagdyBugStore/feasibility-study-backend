@@ -7,6 +7,7 @@ const fs = require('fs/promises');
 const express = require('express');
 const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions, cleanImage, cleanImageCredit } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
+const { ensureSlug } = require('../services/slug');
 const { endItems, allEndItems } = require('../services/endItems');
 const { exportProduct } = require('../services/exportProduct');
 const { scheduleRegenerate } = require('../services/regenerate');
@@ -107,6 +108,15 @@ router.get('/', async (req, res) => {
   res.json(await find.lean());
 });
 
+// Every :id route also accepts the product's slug (/api/products/حليب-بقري-مبستر/breakdown).
+router.param('id', async (req, res, next, value) => {
+  if (isId(value)) return next();
+  const p = await Product.findOne({ slug: String(value).normalize('NFKC') }, '_id').lean();
+  if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
+  req.params.id = String(p._id);
+  next();
+});
+
 router.get('/:id', async (req, res) => {
   const p = await Product.findById(req.params.id).lean();
   if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
@@ -119,7 +129,7 @@ router.get('/:id/breakdown', async (req, res) => {
   if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
   const ids = [...linkedIds(p.breakdown)];
   const linked = new Map(
-    (await Product.find({ _id: { $in: ids } }, 'name unit').lean()).map((l) => [String(l._id), l])
+    (await Product.find({ _id: { $in: ids } }, 'name unit slug').lean()).map((l) => [String(l._id), l])
   );
   const out = computeBreakdown(p, linked);
   // Direct figures count a linked leaf as "linked"; the recursive ones follow it into that product.
@@ -140,12 +150,12 @@ router.get('/:id/breakdown', async (req, res) => {
   mark(out.children);
   // Suggestions with the linked product's name, if it has a page already.
   const sugIds = (p.suggestions || []).map((s) => s.linkedProduct).filter(Boolean);
-  const sugNames = new Map((await Product.find({ _id: { $in: sugIds } }, 'name').lean()).map((l) => [String(l._id), l.name]));
+  const sugNames = new Map((await Product.find({ _id: { $in: sugIds } }, 'name slug').lean()).map((l) => [String(l._id), l]));
   out.suggestions = (p.suggestions || []).map((s) => ({
     title: s.title,
     note: s.note,
     linkedProduct: s.linkedProduct && sugNames.has(String(s.linkedProduct))
-      ? { id: String(s.linkedProduct), name: sugNames.get(String(s.linkedProduct)) }
+      ? { id: String(s.linkedProduct), name: sugNames.get(String(s.linkedProduct)).name, slug: sugNames.get(String(s.linkedProduct)).slug }
       : undefined,
   }));
   res.json(out);
@@ -199,7 +209,9 @@ router.post(
 router.post('/', async (req, res) => {
   const { errors, doc } = await validateBody(req.body);
   if (errors.length) return res.status(400).json({ message: errors[0].message, errors });
-  res.status(201).json(await Product.create(doc));
+  const created = await Product.create(doc);
+  created.slug = await ensureSlug(created);
+  res.status(201).json(created);
 });
 
 router.put('/:id', async (req, res) => {
