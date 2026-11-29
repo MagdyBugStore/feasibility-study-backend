@@ -112,7 +112,7 @@
      `API_URL=http://127.0.0.1:5090 DIST=/var/www/feasibility/web-app/dist node /var/www/feasibility/web-app/prerender/scripts/prerender.mjs`.
      ده بيكتب HTML حقيقي للرئيسية ولكل منتج (`/products/<id>.html`) و`sitemap.xml` و`llms.txt` و`llms-full.txt`.
      الباك إند بيعيد تشغيله لوحده بعد أي استيراد أو تعديل، بعد 15 ثانية.
-  4. **ما تلمسش nginx ولا SSL.** لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
+  4. **ما تلمسش nginx ولا SSL** من غير موافقة صاحب المشروع. التعديل الوحيد المتوافق عليه: تحويل 301 من `/products/<id>` لـ `/products/<id>.html` في `/etc/nginx/sites-available/feasibility.conf`. لو الـ auto mode منع الـ restart، اكتب الأمر بالظبط واطلب من حد يشغّله.
 - **بعد النشر:** اتأكد إن الصفحة بتفتح فعلًا، وخد screenshot لو تقدر.
 - **تقريرك في الآخر:**
   - الـ commits.
