@@ -2,7 +2,7 @@
 // (share of parent, share of the whole product, children sum and gap).
 // Percentages only; nothing here knows about money.
 
-const { END_REASONS } = require('./endReasons');
+const { END_REASONS, VALID_ENDS, scatterThreshold, leafReason } = require('./endReasons');
 
 const MAX_DEPTH = 8;
 const MAX_NODES = 1000;
@@ -107,7 +107,10 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
       const reason = str(n.endReason);
       if (reason) {
         if (!END_REASONS.includes(reason))
-          errors.push({ name: label, message: `${at}: endReason لازم يكون واحد من ${END_REASONS.join(', ')}` });
+          errors.push({
+            name: label,
+            message: `${at}: endReason لازم يكون واحد من ${END_REASONS.join(', ')} (مشتّت ولسه محتاج تفصيل بيتحسبوا لوحدهم)`,
+          });
         else if (hasKids)
           errors.push({ name: label, message: `${at}: endReason للبنود الأخيرة بس (اللي ملهاش بنود تحتها)` });
         else out.endReason = reason;
@@ -148,6 +151,8 @@ function publishError(doc) {
 function computeBreakdown(product, linked = new Map()) {
   const generic = [];
   const imbalances = [];
+  const threshold = scatterThreshold();
+  let completeness = 0;
   const build = (list, parentTotal, path, inheritedEstimate) =>
     [...list]
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -180,7 +185,8 @@ function computeBreakdown(product, linked = new Map()) {
           if (!node.balanced) imbalances.push({ path: at, sum: node.childrenSum, gap: node.gap });
           node.children = build(kids, percentOfTotal, at, estimate);
         } else {
-          node.endReason = n.endReason || 'pending';
+          node.endReason = leafReason(n, threshold);
+          if (VALID_ENDS.includes(node.endReason)) completeness += percentOfTotal;
           if (!n.spec) generic.push(at);
         }
         return node;
@@ -207,6 +213,9 @@ function computeBreakdown(product, linked = new Map()) {
     childrenSum: rootSum,
     gap: round(rootSum - 100, 2),
     balanced: imbalances.length === 0,
+    // Share of the product (%) whose branches reach a valid end (labor, energy, profit, scattered).
+    completeness: round(completeness, 2),
+    scatterThreshold: threshold,
     imbalances,
     genericItems: generic,
     children,

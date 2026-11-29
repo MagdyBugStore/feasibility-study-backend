@@ -110,8 +110,12 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(conc.percentOfTotal, 14.85);
     assert.equal(conc.percentOfParent, 45);
     assert.deepEqual([conc.spec, conc.quantity, conc.quantityUnit, conc.estimate], ['19% بروتين', 0.45, 'كجم', true]);
-    assert.equal(conc.endReason, 'raw');
+    assert.equal(conc.endReason, 'pending'); // a raw input is not an end
     assert.equal(b.children.find((n) => n.name === 'دعاية وتسويق').endReason, 'pending');
+    const milker = raw.children.find((n) => n.name === 'العمالة').children[0];
+    assert.equal(milker.endReason, 'labor');
+    // labor 4.95+3.3+4.2+2 + energy 4.8+4 + profit 5+2+3 (rounded child percents)
+    assert.ok(Math.abs(b.completeness - 33.25) < 0.01, String(b.completeness));
     assert.equal(raw.endReason, undefined); // only leaves carry a reason
     // Leaves add back up to 100% of the product.
     const leaves = [];
@@ -154,9 +158,9 @@ describe('price breakdown (standalone mongod)', () => {
     assert.match(r.body.errors.map((e) => e.message).join('\n'), /أعلاف: بند دقيق \(leaf\) من غير مواصفة/);
   });
 
-  test('endReason: enum checked, leaves only, missing means pending', async () => {
+  test('endReason: only labor/energy/profit stored, leaves only, missing means pending', async () => {
     const bad = milkBatch();
-    bad.products[0].breakdown[0].children[0].children[0].endReason = 'magic';
+    bad.products[0].breakdown[0].children[0].children[0].endReason = 'raw';
     bad.products[0].breakdown[1].endReason = 'labor'; // تصنيع has children
     const msgs = (await api('POST', '/api/products/import', bad)).body.errors.map((e) => e.message).join('\n');
     assert.match(msgs, /endReason لازم يكون واحد من/);
@@ -166,6 +170,30 @@ describe('price breakdown (standalone mongod)', () => {
     const feed = await Product.findOne({ name: 'علف مركز 19%' }).lean();
     const b = (await api('GET', `/api/products/${feed._id}/breakdown`)).body;
     assert.deepEqual(b.children.map((n) => n.endReason), ['pending', 'pending']);
+    assert.equal(b.completeness, 0);
+  });
+
+  test('scattered is derived from < 1% of the parent and wins over a stored reason', async () => {
+    const batch = {
+      batchId: 'scatter-1',
+      categories: [{ name: 'تجربة' }],
+      products: [{
+        name: 'منتج تجربة', category: 'تجربة', unit: 'كيلو',
+        breakdown: [
+          { name: 'مرحلة', percent: 100, children: [
+            { name: 'عامل', spec: 'واحد', percent: 99.5, endReason: 'labor' },
+            { name: 'مسامير', spec: 'صلب 3 مم', percent: 0.5, endReason: 'energy' },
+          ] },
+        ],
+      }],
+    };
+    assert.equal((await api('POST', '/api/products/import', { ...batch, products: [{ ...batch.products[0], breakdown: [{ ...batch.products[0].breakdown[0], children: [batch.products[0].breakdown[0].children[0], { ...batch.products[0].breakdown[0].children[1], endReason: 'scattered' }] }] }] })).status, 400);
+    assert.equal((await api('POST', '/api/products/import', batch)).status, 200);
+    const p = await Product.findOne({ name: 'منتج تجربة' }).lean();
+    const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
+    assert.deepEqual(b.children[0].children.map((n) => n.endReason), ['labor', 'scattered']);
+    assert.equal(b.completeness, 100);
+    assert.equal(b.scatterThreshold, 1);
   });
 
   test('money fields and the old components shape are rejected', async () => {
@@ -184,6 +212,7 @@ describe('price breakdown (standalone mongod)', () => {
     const b = (await api('GET', `/api/products/${milkP._id}/breakdown`)).body;
     const item = b.children[0].children[0];
     assert.equal(item.linkedProduct.name, 'علف مركز 19%');
+    assert.equal(item.endReason, 'linked');
     assert.equal(item.percentOfTotal, 100);
     assert.equal(item.children, undefined);
 

@@ -50,26 +50,29 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
 | `quantity` + `quantityUnit` | optional | physical amount per one product unit, e.g. `0.45` `كجم` per لتر |
 | `leaf` | optional | `true` = exact detailed item: must have `spec`, cannot have `children` |
 | `estimate` | optional | `true` = estimated number (inherits the product's `estimate` if omitted). Shown on the site only inside the source popover |
-| `endReason` | leaves only | why the branch stops here (see below). Missing on a leaf = `pending`. Rejected on a node that has `children` |
+| `endReason` | leaves only | `labor`, `energy` or `profit` (see below). Rejected on a node that has `children` |
 | `source` | optional | `{ url, title, date, note }`, url must be http/https |
 | `link` | optional | name of another product (in the batch or DB) that has its own breakdown. Browsing only: it never changes this product's math |
 | `children` | optional | sub-nodes; array order is the display order |
 
-### `endReason` (leaves only)
+### `endReason` (leaves only): where a branch may END
 
-The site shows one badge per leaf with its own colour and icon, explaining why that branch ends there.
+A branch may end for only 4 reasons. Every other leaf is **not an end**: the site shows it as
+«لسه محتاج تفصيل» with a dashed outline, until it is broken down further.
 
-| value | label | use for |
+| value | label | how it is set |
 |---|---|---|
-| `labor` | أجر عمالة | human work: عامل حلب، سواق، عمالة المصنع |
-| `energy` | طاقة / وقود | electricity, diesel, gas |
-| `rent` | إيجار | land, equipment, vehicle |
-| `raw` | خامة أولية | a raw input bought as-is: علف، بريمكس، مادة كيماوية، دواء |
-| `packaging` | مستلزم تعبئة | bags, cartons |
-| `service` | خدمة خارجية | vet visit, lab tests, printing, marketing agency |
-| `profit` | هامش ربح | factory / distributor / retailer profit |
-| `linked` | له تفصيل منفصل | the item has its own product tree; set `link` too, the badge links to it |
-| `pending` | لسه محتاج تفصيل | not broken down yet (shown dashed, as unfinished) |
+| `labor` | أجر عمالة | stored: direct human work (عامل حلب، سواق، عمالة المصنع) |
+| `energy` | طاقة | stored: electricity, diesel, gas, fuel |
+| `profit` | هامش ربح | stored: a party's profit, inside that party's own stage |
+| `scattered` | مشتّت | **derived, never sent**: the item is under `SCATTER_THRESHOLD` (default 1) % of its direct parent. Wins over any other reason |
+| `linked` | له تفصيل منفصل | **derived**: the leaf has `link`; it continues in that product's tree (not an end) |
+| `pending` | لسه محتاج تفصيل | **derived**: any other leaf (no reason or a non-end item such as feed, rent, packaging) |
+
+The import API accepts `endReason` only as `labor`, `energy` or `profit`; anything else is rejected.
+
+The breakdown endpoint also returns `completeness`: the share of the product (%) whose branches reach a
+valid end (labor, energy, profit, scattered). The site shows it as «72% مكتمل التفصيل».
 
 Level 1 = stages (حليب خام، تصنيع، نقل وتوزيع، تعبئة وتغليف، دعاية وتسويق، هامش ربح).
 Level 2 = groups (الأعلاف، العمالة…). Level 3+ = exact items. Keep generic words («أعلاف», «أدوية», «وقود»)
@@ -102,10 +105,10 @@ The full payload is in [`data/milk-import.json`](../data/milk-import.json). Shor
     "breakdown": [
       { "name": "حليب خام", "percent": 55, "children": [
         { "name": "الأعلاف", "percent": 60, "children": [
-          { "name": "علف مركز", "spec": "19% بروتين", "leaf": true, "percent": 45, "quantity": 0.45, "quantityUnit": "كجم", "estimate": true, "endReason": "raw" },
-          { "name": "سيلاج ذرة", "percent": 25, "quantity": 1.2, "quantityUnit": "كجم", "estimate": true, "endReason": "raw" },
-          { "name": "دريس برسيم", "percent": 20, "quantity": 0.3, "quantityUnit": "كجم", "estimate": true, "endReason": "raw" },
-          { "name": "بريمكس أملاح وفيتامينات", "spec": "للأبقار الحلابة", "leaf": true, "percent": 10, "estimate": true, "endReason": "raw" }
+          { "name": "علف مركز", "spec": "19% بروتين", "leaf": true, "percent": 45, "quantity": 0.45, "quantityUnit": "كجم", "estimate": true },
+          { "name": "سيلاج ذرة", "percent": 25, "quantity": 1.2, "quantityUnit": "كجم", "estimate": true },
+          { "name": "دريس برسيم", "percent": 20, "quantity": 0.3, "quantityUnit": "كجم", "estimate": true },
+          { "name": "بريمكس أملاح وفيتامينات", "spec": "للأبقار الحلابة", "leaf": true, "percent": 10, "estimate": true }
         ]},
         "… العمالة 15، الرعاية البيطرية 8، إيجار المزرعة 10، إيجار المعدات 7"
       ]},
