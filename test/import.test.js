@@ -110,6 +110,9 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(conc.percentOfTotal, 14.85);
     assert.equal(conc.percentOfParent, 45);
     assert.deepEqual([conc.spec, conc.quantity, conc.quantityUnit, conc.estimate], ['19% بروتين', 0.45, 'كجم', true]);
+    assert.equal(conc.endReason, 'raw');
+    assert.equal(b.children.find((n) => n.name === 'دعاية وتسويق').endReason, 'pending');
+    assert.equal(raw.endReason, undefined); // only leaves carry a reason
     // Leaves add back up to 100% of the product.
     const leaves = [];
     const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
@@ -149,6 +152,20 @@ describe('price breakdown (standalone mongod)', () => {
     const r = await api('POST', '/api/products/import', bad);
     assert.equal(r.status, 400);
     assert.match(r.body.errors.map((e) => e.message).join('\n'), /أعلاف: بند دقيق \(leaf\) من غير مواصفة/);
+  });
+
+  test('endReason: enum checked, leaves only, missing means pending', async () => {
+    const bad = milkBatch();
+    bad.products[0].breakdown[0].children[0].children[0].endReason = 'magic';
+    bad.products[0].breakdown[1].endReason = 'labor'; // تصنيع has children
+    const msgs = (await api('POST', '/api/products/import', bad)).body.errors.map((e) => e.message).join('\n');
+    assert.match(msgs, /endReason لازم يكون واحد من/);
+    assert.match(msgs, /تصنيع: endReason للبنود الأخيرة بس/);
+
+    assert.equal((await api('POST', '/api/products/import', linkedBatch())).status, 200);
+    const feed = await Product.findOne({ name: 'علف مركز 19%' }).lean();
+    const b = (await api('GET', `/api/products/${feed._id}/breakdown`)).body;
+    assert.deepEqual(b.children.map((n) => n.endReason), ['pending', 'pending']);
   });
 
   test('money fields and the old components shape are rejected', async () => {

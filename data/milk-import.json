@@ -36,28 +36,32 @@
                   "percent": 45,
                   "quantity": 0.45,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 },
                 {
                   "name": "سيلاج ذرة",
                   "percent": 25,
                   "quantity": 1.2,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 },
                 {
                   "name": "دريس برسيم",
                   "percent": 20,
                   "quantity": 0.3,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 },
                 {
                   "name": "بريمكس أملاح وفيتامينات",
                   "spec": "للأبقار الحلابة",
                   "leaf": true,
                   "percent": 10,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 }
               ]
             },
@@ -70,14 +74,16 @@
                   "spec": "2 عمال",
                   "leaf": true,
                   "percent": 60,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "labor"
                 },
                 {
                   "name": "عامل تغذية ونظافة",
                   "spec": "عامل واحد",
                   "leaf": true,
                   "percent": 40,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "labor"
                 }
               ]
             },
@@ -90,33 +96,38 @@
                   "spec": "زيارة أسبوعية",
                   "leaf": true,
                   "percent": 40,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "service"
                 },
                 {
                   "name": "مضاد حيوي لالتهاب الضرع",
                   "spec": "سيفابيرين",
                   "leaf": true,
                   "percent": 25,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 },
                 {
                   "name": "تحصين الحمى القلاعية",
                   "percent": 20,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 },
                 {
                   "name": "مطهر حلمات",
                   "spec": "يود 0.5%",
                   "leaf": true,
                   "percent": 15,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "raw"
                 }
               ]
             },
             {
               "name": "إيجار المزرعة",
               "percent": 10,
-              "estimate": true
+              "estimate": true,
+              "endReason": "rent"
             },
             {
               "name": "إيجار المعدات",
@@ -125,12 +136,14 @@
                 {
                   "name": "ماكينة حلب",
                   "percent": 60,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "rent"
                 },
                 {
                   "name": "خزان تبريد لبن",
                   "percent": 40,
-                  "estimate": true
+                  "estimate": true,
+                  "endReason": "rent"
                 }
               ]
             }
@@ -144,26 +157,30 @@
             {
               "name": "كهرباء البسترة والتبريد",
               "percent": 40,
-              "estimate": true
+              "estimate": true,
+              "endReason": "energy"
             },
             {
               "name": "عمالة المصنع",
               "percent": 35,
-              "estimate": true
+              "estimate": true,
+              "endReason": "labor"
             },
             {
               "name": "تحاليل جودة",
               "spec": "دهن، بروتين، عدد بكتيري",
               "leaf": true,
               "percent": 15,
-              "estimate": true
+              "estimate": true,
+              "endReason": "service"
             },
             {
               "name": "غسيل خطوط",
               "spec": "صودا كاوية + حمض نيتريك",
               "leaf": true,
               "percent": 10,
-              "estimate": true
+              "estimate": true,
+              "endReason": "raw"
             }
           ]
         },
@@ -174,19 +191,22 @@
             {
               "name": "سولار",
               "percent": 40,
-              "estimate": true
+              "estimate": true,
+              "endReason": "energy"
             },
             {
               "name": "إيجار عربية نقل مبردة",
               "percent": 40,
-              "estimate": true
+              "estimate": true,
+              "endReason": "rent"
             },
             {
               "name": "سواق",
               "spec": "سواق واحد",
               "leaf": true,
               "percent": 20,
-              "estimate": true
+              "estimate": true,
+              "endReason": "labor"
             }
           ]
         },
@@ -199,7 +219,8 @@
               "spec": "1 لتر متعدد الطبقات",
               "leaf": true,
               "percent": 70,
-              "estimate": true
+              "estimate": true,
+              "endReason": "packaging"
             },
             {
               "name": "كرتونة",
@@ -208,19 +229,22 @@
               "percent": 20,
               "quantity": 0.0833,
               "quantityUnit": "كرتونة",
-              "estimate": true
+              "estimate": true,
+              "endReason": "packaging"
             },
             {
               "name": "طباعة تاريخ الإنتاج والصلاحية",
               "percent": 10,
-              "estimate": true
+              "estimate": true,
+              "endReason": "service"
             }
           ]
         },
         {
           "name": "دعاية وتسويق",
           "percent": 5,
-          "estimate": true
+          "estimate": true,
+          "endReason": "pending"
         },
         {
           "name": "هامش ربح",
@@ -229,17 +253,20 @@
             {
               "name": "ربح المصنع",
               "percent": 50,
-              "estimate": true
+              "estimate": true,
+              "endReason": "profit"
             },
             {
               "name": "ربح التاجر",
               "percent": 30,
-              "estimate": true
+              "estimate": true,
+              "endReason": "profit"
             },
             {
               "name": "ربح الموزع",
               "percent": 20,
-              "estimate": true
+              "estimate": true,
+              "endReason": "profit"
             }
           ]
         }

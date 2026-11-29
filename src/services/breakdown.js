@@ -2,6 +2,8 @@
 // (share of parent, share of the whole product, children sum and gap).
 // Percentages only; nothing here knows about money.
 
+const { END_REASONS } = require('./endReasons');
+
 const MAX_DEPTH = 8;
 const MAX_NODES = 1000;
 const TOLERANCE = 0.01;
@@ -102,6 +104,14 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
           });
         if (hasKids) errors.push({ name: label, message: `${at}: البند الدقيق (leaf) ما ينفعش يكون تحته بنود` });
       }
+      const reason = str(n.endReason);
+      if (reason) {
+        if (!END_REASONS.includes(reason))
+          errors.push({ name: label, message: `${at}: endReason لازم يكون واحد من ${END_REASONS.join(', ')}` });
+        else if (hasKids)
+          errors.push({ name: label, message: `${at}: endReason للبنود الأخيرة بس (اللي ملهاش بنود تحتها)` });
+        else out.endReason = reason;
+      }
       if (kids != null && !Array.isArray(kids)) errors.push({ name: label, message: `${at}: children لازم تكون array` });
       if (hasKids) out.children = walk(kids, at, depth + 1).filter(Boolean);
       return out;
@@ -169,8 +179,9 @@ function computeBreakdown(product, linked = new Map()) {
           node.balanced = Math.abs(sum - 100) <= TOLERANCE;
           if (!node.balanced) imbalances.push({ path: at, sum: node.childrenSum, gap: node.gap });
           node.children = build(kids, percentOfTotal, at, estimate);
-        } else if (!n.spec) {
-          generic.push(at);
+        } else {
+          node.endReason = n.endReason || 'pending';
+          if (!n.spec) generic.push(at);
         }
         return node;
       });

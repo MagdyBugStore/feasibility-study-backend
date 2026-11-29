@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { END_REASONS } = require('../services/endReasons');
 
 // Price breakdown model: the product's consumer price is 100%, split into stages
 // (level 1), groups (level 2) and exact items (level 3+). Depth is open.
@@ -26,6 +27,8 @@ const nodeSchema = new mongoose.Schema({
   // leaf: true = an exact detailed item; must carry a spec and cannot have children.
   leaf: { type: Boolean },
   estimate: { type: Boolean },
+  // Leaves only: why the branch stops here. Missing on a leaf = 'pending'.
+  endReason: { type: String, enum: END_REASONS },
   source: { type: sourceSchema, default: undefined },
   // Optional link to another product's own breakdown. Browsing only: never affects math.
   linkedProduct: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
