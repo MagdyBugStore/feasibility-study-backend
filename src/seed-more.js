@@ -77,9 +77,22 @@ async function run() {
   await mongoose.connect(process.env.MONGO_URI);
   const cats = {};
   for (const c of CATEGORIES) {
-    cats[c.name] = await Category.findOneAndUpdate({ name: c.name }, { $setOnInsert: c }, { upsert: true, new: true });
+    let cat = await Category.findOneAndUpdate(
+      { name: c.name },
+      { $setOnInsert: c },
+      { upsert: true, new: true, returnDocument: 'after' }
+    );
+    if (!cat) cat = await Category.findOne({ name: c.name });
+    if (!cat) throw new Error(`تعذر إنشاء التصنيف ${c.name}`);
+    cats[c.name] = cat;
   }
   for (const p of PRODUCTS) {
+    // التصنيف ممكن يكون موجود من seed.js الأصلي ومش في قايمة CATEGORIES هنا
+    if (!cats[p.category]) {
+      let cat = await Category.findOne({ name: p.category });
+      if (!cat) cat = await Category.create({ name: p.category, description: '' });
+      cats[p.category] = cat;
+    }
     const components = [];
     for (const c of p.components) {
       if (c.kind === 'product') {
@@ -90,11 +103,12 @@ async function run() {
     }
     const sum = components.reduce((s, c) => s + c.percent, 0);
     if (Math.abs(sum - 100) > 0.01) throw new Error(`${p.name}: مجموع النسب ${sum} مش 100`);
-    await Product.findOneAndUpdate(
+    const saved = await Product.findOneAndUpdate(
       { name: p.name },
       { name: p.name, category: cats[p.category]._id, description: p.description, assets: p.assets, components },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, new: true, runValidators: true, returnDocument: 'after' }
     );
+    if (!saved) throw new Error(`تعذر حفظ المنتج ${p.name}`);
     console.log('OK', p.name);
   }
   await mongoose.disconnect();
