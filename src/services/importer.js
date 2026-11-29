@@ -7,7 +7,7 @@ const ImportBatch = require('../models/ImportBatch');
 // the current database before the first write, so a batch either fully applies or
 // changes nothing. On a replica set the writes also run inside a transaction.
 
-const { cleanTree, cleanSource, publishError } = require('./breakdown');
+const { cleanTree, cleanSource, publishError, cleanSuggestions } = require('./breakdown');
 
 const MAX_PRODUCTS = 2000;
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -73,6 +73,7 @@ async function validateBatch(body) {
   for (const p of rawProducts) {
     if (p && typeof p === 'object') {
       rawLinks(p.breakdown).forEach((l) => linkNames.add(l));
+      if (Array.isArray(p.suggestions)) p.suggestions.forEach((s) => s && str(s.link) && linkNames.add(str(s.link)));
       if (str(p.category)) productCatNames.add(str(p.category));
     }
   }
@@ -132,6 +133,13 @@ async function validateBatch(body) {
         ? p.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean)
         : undefined,
       breakdown,
+      suggestions: cleanSuggestions(p.suggestions, {
+        label,
+        errors,
+        linkKey: 'link',
+        selfName: name,
+        checkLink: (v) => batchNames.has(v) || dbProductNames.has(v),
+      }),
     };
     const pub = publishError(doc);
     if (pub) errors.push({ name: label, message: pub });
@@ -216,7 +224,9 @@ async function applyPlan(plan, { tokenName, session }) {
   }
 
   // Pass 2: resolve links (batch first, then the database) and write each tree.
-  const outside = [...new Set(plan.products.flatMap((p) => linkNames(p.breakdown)))].filter((n) => !ids[n]);
+  const outside = [
+    ...new Set(plan.products.flatMap((p) => [...linkNames(p.breakdown), ...(p.suggestions || []).map((s) => s.link).filter(Boolean)])),
+  ].filter((n) => !ids[n]);
   if (outside.length) {
     const found = await Product.find({ name: { $in: outside } }, 'name', opts).lean();
     for (const f of found) ids[f.name] = f._id;
@@ -234,7 +244,14 @@ async function applyPlan(plan, { tokenName, session }) {
   for (const p of plan.products) {
     await Product.updateOne(
       { _id: ids[p.name] },
-      { $set: { breakdown: resolve(p.breakdown) } },
+      {
+        $set: {
+          breakdown: resolve(p.breakdown),
+          ...(p.suggestions !== undefined && {
+            suggestions: p.suggestions.map(({ link, ...s }) => (link ? { ...s, linkedProduct: ids[link] } : s)),
+          }),
+        },
+      },
       { runValidators: true, ...opts }
     );
   }

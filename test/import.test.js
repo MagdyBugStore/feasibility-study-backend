@@ -125,6 +125,10 @@ describe('price breakdown (standalone mongod)', () => {
     const seller = b.children.find((n) => n.name === 'البائع النهائي').children[0];
     assert.deepEqual([seller.name, seller.spec, seller.endReason], ['ربح البائع النهائي', 'عائد صاحب العمل', 'labor']);
     assert.equal(totals.profit, undefined); // profit is not an end type any more
+    // «اقتراحات»: planned topics, plus links to pages that already exist.
+    assert.ok(b.suggestions.length >= 5);
+    assert.equal(b.suggestions[0].title, 'شاهد إنتاج ماكينة حلب');
+    assert.equal(b.suggestions.find((x) => x.linkedProduct)?.linkedProduct.name, 'علف مركز 19% بروتين');
     // Leaves add back up to 100% of the product.
     const leaves = [];
     const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
@@ -298,6 +302,14 @@ describe('price breakdown (standalone mongod)', () => {
     const r = await api('POST', '/api/products/import', { ...ex, dryRun: false });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.deepEqual([r.body.created, r.body.updated], [0, milk.products.length]);
+  });
+
+  test('a suggestion linking to a missing product is rejected', async () => {
+    const bad = milkBatch();
+    bad.products[0].suggestions = [{ title: 'موضوع', link: 'منتج مش موجود' }];
+    const r = await api('POST', '/api/products/import', bad);
+    assert.equal(r.status, 400);
+    assert.match(r.body.errors[0].message, /اقتراح «موضوع»: المنتج المربوط "منتج مش موجود" مش موجود/);
   });
 
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {

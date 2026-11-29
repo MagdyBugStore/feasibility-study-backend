@@ -45,7 +45,9 @@ async function exportProduct(id, { withLinked = true } = {}) {
   const root = docs.get(String(id));
   if (!root) return null;
   // Names of every linked product (even ones not exported), so `link` always resolves.
-  const linkIds = [...new Set([...docs.values()].flatMap((p) => links(p.breakdown)))];
+  const linkIds = [
+    ...new Set([...docs.values()].flatMap((p) => [...links(p.breakdown), ...(p.suggestions || []).map((s) => s.linkedProduct).filter(Boolean).map(String)])),
+  ];
   const names = new Map(
     (await Product.find({ _id: { $in: linkIds } }, 'name').lean()).map((p) => [String(p._id), p.name])
   );
@@ -61,6 +63,13 @@ async function exportProduct(id, { withLinked = true } = {}) {
     };
     if (p.incomplete) out.incomplete = true;
     if (p.sources && p.sources.length) out.sources = p.sources;
+    if (p.suggestions && p.suggestions.length)
+      out.suggestions = p.suggestions.map((s) => {
+        const o = { title: s.title };
+        if (s.note) o.note = s.note;
+        if (s.linkedProduct && names.get(String(s.linkedProduct))) o.link = names.get(String(s.linkedProduct));
+        return o;
+      });
     out.breakdown = [...(p.breakdown || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((n) => exportNode(n, names));
     return out;
   });

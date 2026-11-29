@@ -134,6 +134,31 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
   return cleaned;
 }
 
+// Cleans the «اقتراحات» list. linkKey: 'link' (import: product name) or 'linkedProduct' (admin: id).
+const MAX_SUGGESTIONS = 30;
+function cleanSuggestions(list, { label, errors, linkKey = 'linkedProduct', checkLink = () => true, selfName }) {
+  if (list == null) return undefined;
+  if (!Array.isArray(list)) {
+    errors.push({ name: label, message: 'suggestions لازم تكون array' });
+    return undefined;
+  }
+  if (list.length > MAX_SUGGESTIONS) errors.push({ name: label, message: `أقصى عدد اقتراحات ${MAX_SUGGESTIONS}` });
+  return list.slice(0, MAX_SUGGESTIONS).map((s, i) => {
+    const item = typeof s === 'string' ? { title: s } : s || {};
+    const out = { title: str(item.title).slice(0, 200) };
+    if (!out.title) errors.push({ name: label, message: `اقتراح ${i + 1}: title مطلوب` });
+    const note = str(item.note);
+    if (note) out.note = note.slice(0, 500);
+    const link = str(item[linkKey]);
+    if (link) {
+      if (selfName && link === selfName) errors.push({ name: label, message: `اقتراح «${out.title}»: ما ينفعش يشاور على نفس المنتج` });
+      else if (!checkLink(link)) errors.push({ name: label, message: `اقتراح «${out.title}»: المنتج المربوط "${link}" مش موجود` });
+      out[linkKey] = link;
+    }
+    return out;
+  });
+}
+
 // Every node with children whose percents do not add up to 100 (plus the root).
 function findImbalances(nodes) {
   const out = [];
@@ -245,4 +270,4 @@ function linkedIds(nodes, out = new Set()) {
   return out;
 }
 
-module.exports = { cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };
+module.exports = { cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };

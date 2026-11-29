@@ -39,6 +39,17 @@ const nodeSchema = new mongoose.Schema({
 });
 nodeSchema.add({ children: { type: [nodeSchema], default: undefined } });
 
+// «اقتراحات» shown at the end of the product page: related topics for the visitor. Written first,
+// researched later; once a topic has its own product page, linkedProduct points to it.
+const suggestionSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    note: { type: String, trim: true },
+    linkedProduct: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, unique: true },
@@ -52,6 +63,7 @@ const productSchema = new mongoose.Schema(
     // Product-level default for nodes that do not set estimate themselves.
     estimate: { type: Boolean, default: false },
     sources: { type: [sourceSchema], default: undefined },
+    suggestions: { type: [suggestionSchema], default: undefined },
     breakdown: { type: [nodeSchema], default: [] },
     lastImportedAt: { type: Date },
     importBatchId: { type: String, trim: true },

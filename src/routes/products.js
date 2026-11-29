@@ -2,7 +2,7 @@ const router = require('express').Router();
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
-const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds } = require('../services/breakdown');
+const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
 const { endItems } = require('../services/endItems');
 const { exportProduct } = require('../services/exportProduct');
@@ -15,7 +15,10 @@ const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v
 const isId = (v) => mongoose.isValidObjectId(v) && /^[0-9a-f]{24}$/i.test(String(v));
 
 // Paths where a linkedProduct can live, one per depth.
-const LINK_PATHS = Array.from({ length: 8 }, (_, i) => ['breakdown', ...Array(i).fill('children'), 'linkedProduct'].join('.'));
+const LINK_PATHS = [
+  ...Array.from({ length: 8 }, (_, i) => ['breakdown', ...Array(i).fill('children'), 'linkedProduct'].join('.')),
+  'suggestions.linkedProduct',
+];
 
 function rawLinks(nodes, out = []) {
   for (const n of Array.isArray(nodes) ? nodes : []) {
@@ -36,7 +39,7 @@ async function validateBody(body, selfId) {
   if (body.status != null && !['draft', 'published'].includes(body.status))
     errors.push({ name: label, message: 'status لازم يكون draft أو published' });
 
-  const ids = rawLinks(body.breakdown).filter(isId);
+  const ids = [...rawLinks(body.breakdown), ...(Array.isArray(body.suggestions) ? body.suggestions.map((s) => str(s && s.linkedProduct)) : [])].filter(isId);
   const found = new Set(
     (await Product.find({ _id: { $in: ids } }, '_id').lean()).map((p) => String(p._id)).filter((id) => id !== String(selfId))
   );
@@ -57,6 +60,7 @@ async function validateBody(body, selfId) {
     estimate: Boolean(body.estimate),
     sources: Array.isArray(body.sources) ? body.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean) : undefined,
     breakdown,
+    suggestions: cleanSuggestions(body.suggestions, { label, errors, linkKey: 'linkedProduct', checkLink: (v) => found.has(v) }),
   };
   const pub = publishError(doc);
   if (pub) errors.push({ name: label, message: pub });
@@ -119,6 +123,16 @@ router.get('/:id/breakdown', async (req, res) => {
     if (n.children) mark(n.children);
   });
   mark(out.children);
+  // Suggestions with the linked product's name, if it has a page already.
+  const sugIds = (p.suggestions || []).map((s) => s.linkedProduct).filter(Boolean);
+  const sugNames = new Map((await Product.find({ _id: { $in: sugIds } }, 'name').lean()).map((l) => [String(l._id), l.name]));
+  out.suggestions = (p.suggestions || []).map((s) => ({
+    title: s.title,
+    note: s.note,
+    linkedProduct: s.linkedProduct && sugNames.has(String(s.linkedProduct))
+      ? { id: String(s.linkedProduct), name: sugNames.get(String(s.linkedProduct)) }
+      : undefined,
+  }));
   res.json(out);
 });
 

@@ -35,7 +35,11 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
     "estimate": true,                         // default for nodes that don't set estimate
     "description": "…",
     "sources": [{ "url": "https://…", "title": "…", "date": "2026-11-01", "note": "…" }],
-    "breakdown": [ /* nodes, see below */ ]
+    "breakdown": [ /* nodes, see below */ ],
+    "suggestions": [                          // optional «اقتراحات تشوفها» at the end of the page
+      { "title": "استصلاح أرض زراعية", "note": "تكلفة تجهيز فدان جديد" },
+      { "title": "علف مركز 19% بروتين", "note": "أكبر بند", "link": "علف مركز 19% بروتين" }
+    ]
   }]
 }
 ```
@@ -156,6 +160,13 @@ Status 200 on success, 400 on a validation error, 401 on a bad token.
 - `GET /api/products/import/:batchId` (same tokens): summary of the latest run of that batch, including `tokenName`.
 - `GET /api/products?category=<id|name>&q=&status=published&updatedSince=<ISO>&full=1`.
   Without `full=1` the tree and sources are left out.
+
+## Suggestions («اقتراحات تشوفها»)
+
+Every product page ends with related topics for the visitor (`suggestions`, max 30): `title` (required), a short
+`note`, and an optional `link` to a product that already has a page. Write them when the product is finished;
+those without `link` show as «قريبًا» until they are researched and imported as their own products, then add
+the `link`. A `link` to a missing product is rejected. Sending `suggestions` replaces the whole list.
 
 ## Sources after research
 
