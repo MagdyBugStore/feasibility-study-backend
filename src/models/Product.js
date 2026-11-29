@@ -1,42 +1,52 @@
 const mongoose = require('mongoose');
 
-// Where a number came from. Every field is optional so older data stays valid.
-// estimate: true marks a number that is an estimate rather than a published figure.
-const sourceFields = {
-  url: { type: String, trim: true },
-  title: { type: String, trim: true },
-  date: { type: String, trim: true },
-  note: { type: String, trim: true },
-};
-const productSourceSchema = new mongoose.Schema(sourceFields, { _id: false });
-const componentSourceSchema = new mongoose.Schema(
-  { ...sourceFields, estimate: { type: Boolean } },
+// Price breakdown model: the product's consumer price is 100%, split into stages
+// (level 1), groups (level 2) and exact items (level 3+). Depth is open.
+// Percentages only: there is deliberately no price / currency field anywhere.
+
+const sourceSchema = new mongoose.Schema(
+  {
+    url: { type: String, trim: true },
+    title: { type: String, trim: true },
+    date: { type: String, trim: true },
+    note: { type: String, trim: true },
+  },
   { _id: false }
 );
 
-// One direct input of a product, with its share (%) of the parent's cost.
-// kind:
-//   product -> another product with its own tree (expanded recursively)
-//   labor   -> terminal: human work (worker, vet, engineer...)
-//   energy  -> terminal: energy (electricity, gas, diesel...)
-//   other   -> terminal input not yet broken down (flagged if >= threshold)
-const componentSchema = new mongoose.Schema({
-  kind: { type: String, enum: ['product', 'labor', 'energy', 'other'], required: true },
-  product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
-  name: { type: String, trim: true },
+const nodeSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  // Exact type / specification, e.g. "19% بروتين". Required on nodes flagged leaf.
+  spec: { type: String, trim: true },
+  // Share of the DIRECT parent (0-100). Share of the whole product is computed.
   percent: { type: Number, required: true, min: 0, max: 100 },
-  source: { type: componentSourceSchema, default: undefined },
+  // Physical quantity per one product unit (not money), e.g. 0.45 كجم per لتر.
+  quantity: { type: Number, min: 0 },
+  quantityUnit: { type: String, trim: true },
+  // leaf: true = an exact detailed item; must carry a spec and cannot have children.
+  leaf: { type: Boolean },
+  estimate: { type: Boolean },
+  source: { type: sourceSchema, default: undefined },
+  // Optional link to another product's own breakdown. Browsing only: never affects math.
+  linkedProduct: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+  order: { type: Number, default: 0 },
 });
+nodeSchema.add({ children: { type: [nodeSchema], default: undefined } });
 
 const productSchema = new mongoose.Schema(
   {
-    // Unique since issue #2. Run scripts/migrate-unique-product-name.js on existing data first.
     name: { type: String, required: true, trim: true, unique: true },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     description: { type: String, default: '' },
-    assets: [{ type: String, trim: true }],
-    components: [componentSchema],
-    sources: { type: [productSourceSchema], default: undefined },
+    unit: { type: String, required: true, trim: true },
+    status: { type: String, enum: ['draft', 'published'], default: 'draft' },
+    // Published even though some node does not sum to 100%: the web shows it as "غير مكتمل".
+    incomplete: { type: Boolean, default: false },
+    breakdownDate: { type: String, trim: true },
+    // Product-level default for nodes that do not set estimate themselves.
+    estimate: { type: Boolean, default: false },
+    sources: { type: [sourceSchema], default: undefined },
+    breakdown: { type: [nodeSchema], default: [] },
     lastImportedAt: { type: Date },
     importBatchId: { type: String, trim: true },
   },

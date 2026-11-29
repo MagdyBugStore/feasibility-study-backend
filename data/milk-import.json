@@ -1,0 +1,249 @@
+{
+  "batchId": "milk-breakdown-2026-11-29",
+  "dryRun": true,
+  "categories": [
+    {
+      "name": "ألبان"
+    }
+  ],
+  "products": [
+    {
+      "name": "حليب بقري مبستر",
+      "category": "ألبان",
+      "unit": "لتر",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة. نسب تقديرية.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "حليب خام",
+          "percent": 55,
+          "children": [
+            {
+              "name": "الأعلاف",
+              "percent": 60,
+              "children": [
+                {
+                  "name": "علف مركز",
+                  "spec": "19% بروتين",
+                  "leaf": true,
+                  "percent": 45,
+                  "quantity": 0.45,
+                  "quantityUnit": "كجم",
+                  "estimate": true
+                },
+                {
+                  "name": "سيلاج ذرة",
+                  "percent": 25,
+                  "quantity": 1.2,
+                  "quantityUnit": "كجم",
+                  "estimate": true
+                },
+                {
+                  "name": "دريس برسيم",
+                  "percent": 20,
+                  "quantity": 0.3,
+                  "quantityUnit": "كجم",
+                  "estimate": true
+                },
+                {
+                  "name": "بريمكس أملاح وفيتامينات",
+                  "spec": "للأبقار الحلابة",
+                  "leaf": true,
+                  "percent": 10,
+                  "estimate": true
+                }
+              ]
+            },
+            {
+              "name": "العمالة",
+              "percent": 15,
+              "children": [
+                {
+                  "name": "عامل حلب",
+                  "spec": "2 عمال",
+                  "leaf": true,
+                  "percent": 60,
+                  "estimate": true
+                },
+                {
+                  "name": "عامل تغذية ونظافة",
+                  "spec": "عامل واحد",
+                  "leaf": true,
+                  "percent": 40,
+                  "estimate": true
+                }
+              ]
+            },
+            {
+              "name": "الرعاية البيطرية",
+              "percent": 8,
+              "children": [
+                {
+                  "name": "طبيب بيطري",
+                  "spec": "زيارة أسبوعية",
+                  "leaf": true,
+                  "percent": 40,
+                  "estimate": true
+                },
+                {
+                  "name": "مضاد حيوي لالتهاب الضرع",
+                  "spec": "سيفابيرين",
+                  "leaf": true,
+                  "percent": 25,
+                  "estimate": true
+                },
+                {
+                  "name": "تحصين الحمى القلاعية",
+                  "percent": 20,
+                  "estimate": true
+                },
+                {
+                  "name": "مطهر حلمات",
+                  "spec": "يود 0.5%",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true
+                }
+              ]
+            },
+            {
+              "name": "إيجار المزرعة",
+              "percent": 10,
+              "estimate": true
+            },
+            {
+              "name": "إيجار المعدات",
+              "percent": 7,
+              "children": [
+                {
+                  "name": "ماكينة حلب",
+                  "percent": 60,
+                  "estimate": true
+                },
+                {
+                  "name": "خزان تبريد لبن",
+                  "percent": 40,
+                  "estimate": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "تصنيع",
+          "spec": "بسترة",
+          "percent": 12,
+          "children": [
+            {
+              "name": "كهرباء البسترة والتبريد",
+              "percent": 40,
+              "estimate": true
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 35,
+              "estimate": true
+            },
+            {
+              "name": "تحاليل جودة",
+              "spec": "دهن، بروتين، عدد بكتيري",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true
+            },
+            {
+              "name": "غسيل خطوط",
+              "spec": "صودا كاوية + حمض نيتريك",
+              "leaf": true,
+              "percent": 10,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "percent": 40,
+              "estimate": true
+            },
+            {
+              "name": "إيجار عربية نقل مبردة",
+              "percent": 40,
+              "estimate": true
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "تعبئة وتغليف",
+          "percent": 8,
+          "children": [
+            {
+              "name": "كيس بولي إيثيلين",
+              "spec": "1 لتر متعدد الطبقات",
+              "leaf": true,
+              "percent": 70,
+              "estimate": true
+            },
+            {
+              "name": "كرتونة",
+              "spec": "12 كيس",
+              "leaf": true,
+              "percent": 20,
+              "quantity": 0.0833,
+              "quantityUnit": "كرتونة",
+              "estimate": true
+            },
+            {
+              "name": "طباعة تاريخ الإنتاج والصلاحية",
+              "percent": 10,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "دعاية وتسويق",
+          "percent": 5,
+          "estimate": true
+        },
+        {
+          "name": "هامش ربح",
+          "percent": 10,
+          "children": [
+            {
+              "name": "ربح المصنع",
+              "percent": 50,
+              "estimate": true
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 30,
+              "estimate": true
+            },
+            {
+              "name": "ربح الموزع",
+              "percent": 20,
+              "estimate": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,36 +2,76 @@ const router = require('express').Router();
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
-const { buildTree } = require('../services/costTree');
-
-const validate = (body) => {
-  const comps = body.components || [];
-  for (const c of comps) {
-    if (c.kind === 'product' && !c.product) return 'مكوّن من نوع منتج لازم يتربط بمنتج';
-    if (c.kind !== 'product' && !c.name) return 'كل مكوّن لازم يكون له اسم';
-  }
-  const sum = comps.reduce((s, c) => s + Number(c.percent || 0), 0);
-  if (comps.length && Math.abs(sum - 100) > 0.01)
-    return `مجموع النسب لازم يساوي 100% (الحالي ${Math.round(sum * 100) / 100}%)`;
-  return null;
-};
+const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds } = require('../services/breakdown');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const truthy = (v) => ['1', 'true', 'yes'].includes(String(v || '').toLowerCase());
+const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+const isId = (v) => mongoose.isValidObjectId(v) && /^[0-9a-f]{24}$/i.test(String(v));
 
-// GET /api/products?category=<id|name>&q=<name search>&updatedSince=<ISO>&includeSources=1
+// Paths where a linkedProduct can live, one per depth.
+const LINK_PATHS = Array.from({ length: 8 }, (_, i) => ['breakdown', ...Array(i).fill('children'), 'linkedProduct'].join('.'));
+
+function rawLinks(nodes, out = []) {
+  for (const n of Array.isArray(nodes) ? nodes : []) {
+    if (n && n.linkedProduct) out.push(str(n.linkedProduct));
+    if (n && Array.isArray(n.children)) rawLinks(n.children, out);
+  }
+  return out;
+}
+
+// Validates an admin create/update body. Returns { errors, doc }.
+async function validateBody(body, selfId) {
+  const errors = [];
+  const label = str(body && body.name) || 'المنتج';
+  if (!body || typeof body !== 'object') return { errors: [{ name: '', message: 'جسم الطلب لازم يكون JSON object' }] };
+  if (!str(body.name)) errors.push({ name: label, message: 'اسم المنتج مطلوب' });
+  if (!str(body.unit)) errors.push({ name: label, message: 'وحدة المنتج مطلوبة (لتر، كيلو، رغيف…)' });
+  if (!isId(body.category)) errors.push({ name: label, message: 'التصنيف مطلوب' });
+  if (body.status != null && !['draft', 'published'].includes(body.status))
+    errors.push({ name: label, message: 'status لازم يكون draft أو published' });
+
+  const ids = rawLinks(body.breakdown).filter(isId);
+  const found = new Set(
+    (await Product.find({ _id: { $in: ids } }, '_id').lean()).map((p) => String(p._id)).filter((id) => id !== String(selfId))
+  );
+  const breakdown = cleanTree(body.breakdown || [], {
+    label,
+    errors,
+    linkKey: 'linkedProduct',
+    checkLink: (v) => found.has(v),
+  });
+  const doc = {
+    name: str(body.name),
+    category: body.category,
+    description: str(body.description),
+    unit: str(body.unit),
+    status: body.status || 'draft',
+    incomplete: Boolean(body.incomplete),
+    breakdownDate: str(body.breakdownDate) || undefined,
+    estimate: Boolean(body.estimate),
+    sources: Array.isArray(body.sources) ? body.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean) : undefined,
+    breakdown,
+  };
+  const pub = publishError(doc);
+  if (pub) errors.push({ name: label, message: pub });
+  return { errors, doc };
+}
+
+// GET /api/products?category=<id|name>&q=&status=published&updatedSince=<ISO>&full=1
 router.get('/', async (req, res) => {
   const q = {};
-  const { category, updatedSince } = req.query;
+  const { category, updatedSince, status } = req.query;
   if (category) {
     const c = String(category);
-    if (mongoose.isValidObjectId(c) && /^[0-9a-f]{24}$/i.test(c)) q.category = c;
+    if (isId(c)) q.category = c;
     else {
       const cat = await Category.findOne({ name: c.trim() }, '_id').lean();
       if (!cat) return res.json([]);
       q.category = cat._id;
     }
   }
+  if (status) q.status = String(status);
   if (req.query.q) q.name = { $regex: escapeRegex(String(req.query.q).trim()), $options: 'i' };
   if (updatedSince) {
     const d = new Date(String(updatedSince));
@@ -39,7 +79,7 @@ router.get('/', async (req, res) => {
     q.updatedAt = { $gt: d };
   }
   let find = Product.find(q).populate('category', 'name').sort({ name: 1 });
-  if (!truthy(req.query.includeSources)) find = find.select('-sources -components.source');
+  if (!truthy(req.query.full)) find = find.select('-breakdown -sources');
   res.json(await find.lean());
 });
 
@@ -49,30 +89,36 @@ router.get('/:id', async (req, res) => {
   res.json(p);
 });
 
-router.get('/:id/tree', async (req, res) => {
-  const data = await buildTree(req.params.id);
-  if (!data) return res.status(404).json({ message: 'المنتج غير موجود' });
-  res.json(data);
+// Full tree with share of parent, share of the whole product, and any sum gap per node.
+router.get('/:id/breakdown', async (req, res) => {
+  const p = await Product.findById(req.params.id).populate('category', 'name').lean();
+  if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
+  const ids = [...linkedIds(p.breakdown)];
+  const linked = new Map(
+    (await Product.find({ _id: { $in: ids } }, 'name unit').lean()).map((l) => [String(l._id), l])
+  );
+  res.json(computeBreakdown(p, linked));
 });
 
 router.post('/', async (req, res) => {
-  const err = validate(req.body);
-  if (err) return res.status(400).json({ message: err });
-  res.status(201).json(await Product.create(req.body));
+  const { errors, doc } = await validateBody(req.body);
+  if (errors.length) return res.status(400).json({ message: errors[0].message, errors });
+  res.status(201).json(await Product.create(doc));
 });
 
 router.put('/:id', async (req, res) => {
-  const err = validate(req.body);
-  if (err) return res.status(400).json({ message: err });
-  const p = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+  const { errors, doc } = await validateBody(req.body, req.params.id);
+  if (errors.length) return res.status(400).json({ message: errors[0].message, errors });
+  const p = await Product.findByIdAndUpdate(req.params.id, doc, { returnDocument: 'after', runValidators: true });
   if (!p) return res.status(404).json({ message: 'المنتج غير موجود' });
   res.json(p);
 });
 
 router.delete('/:id', async (req, res) => {
-  const usedBy = await Product.find({ 'components.product': req.params.id }, 'name').lean();
+  const id = new mongoose.Types.ObjectId(String(req.params.id));
+  const usedBy = await Product.find({ $or: LINK_PATHS.map((path) => ({ [path]: id })) }, 'name').lean();
   if (usedBy.length)
-    return res.status(409).json({ message: `المنتج مستخدم في: ${usedBy.map((u) => u.name).join('، ')}` });
+    return res.status(409).json({ message: `المنتج مربوط من: ${usedBy.map((u) => u.name).join('، ')}` });
   await Product.findByIdAndDelete(req.params.id);
   res.status(204).end();
 });

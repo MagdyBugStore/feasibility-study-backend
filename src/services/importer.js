@@ -3,35 +3,24 @@ const Category = require('../models/Category');
 const Product = require('../models/Product');
 const ImportBatch = require('../models/ImportBatch');
 
-// Bulk import (issue #2). Everything is validated in memory against the batch plus
+// Bulk import (issue #2, price-breakdown shape since the rebuild). Everything is validated in memory against the batch plus
 // the current database before the first write, so a batch either fully applies or
 // changes nothing. On a replica set the writes also run inside a transaction.
 
-const KINDS = ['product', 'labor', 'energy', 'other'];
+const { cleanTree, cleanSource, publishError } = require('./breakdown');
+
 const MAX_PRODUCTS = 2000;
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
-const round2 = (n) => Math.round(n * 100) / 100;
 
-function cleanSource(src, where, errors, { estimate = false } = {}) {
-  if (src == null) return undefined;
-  if (typeof src !== 'object' || Array.isArray(src)) {
-    errors.push({ name: where, message: 'المصدر لازم يكون object' });
-    return undefined;
+// Collects every `link` (product name) in a raw tree.
+function rawLinks(nodes, out = []) {
+  for (const n of Array.isArray(nodes) ? nodes : []) {
+    if (n && typeof n === 'object') {
+      if (str(n.link)) out.push(str(n.link));
+      if (Array.isArray(n.children)) rawLinks(n.children, out);
+    }
   }
-  const out = {};
-  for (const k of ['url', 'title', 'date', 'note']) {
-    const v = str(src[k]);
-    if (v) out[k] = v.slice(0, 2000);
-  }
-  if (out.url) {
-    let ok = false;
-    try {
-      ok = ['http:', 'https:'].includes(new URL(out.url).protocol);
-    } catch (_) {}
-    if (!ok) errors.push({ name: where, message: `رابط المصدر لازم يكون http أو https: ${out.url}` });
-  }
-  if (estimate && src.estimate != null) out.estimate = src.estimate === true || src.estimate === 'true';
-  return Object.keys(out).length ? out : undefined;
+  return out;
 }
 
 // Validates the whole batch. Returns { errors, plan } where plan is ready to write.
@@ -70,26 +59,27 @@ async function validateBatch(body) {
     categories.push(doc);
   });
 
-  // Products in the batch (first pass: names only, so refs can point anywhere in the batch)
+  // First pass: names only, so links can point anywhere in the batch
   const batchNames = new Set();
-  rawProducts.forEach((p, i) => {
+  rawProducts.forEach((p) => {
     const name = str(p && p.name);
     if (!name) return;
     if (batchNames.has(name)) errors.push({ name, message: 'المنتج مكرر داخل الدفعة' });
     batchNames.add(name);
   });
 
-  const refNames = new Set();
+  const linkNames = new Set();
   const productCatNames = new Set();
   for (const p of rawProducts) {
-    if (p && Array.isArray(p.components))
-      for (const c of p.components) if (c && c.kind === 'product' && str(c.ref)) refNames.add(str(c.ref));
-    if (p && str(p.category)) productCatNames.add(str(p.category));
+    if (p && typeof p === 'object') {
+      rawLinks(p.breakdown).forEach((l) => linkNames.add(l));
+      if (str(p.category)) productCatNames.add(str(p.category));
+    }
   }
 
   const [dbCats, dbProducts] = await Promise.all([
     Category.find({ name: { $in: [...new Set([...catNames, ...productCatNames])] } }, 'name').lean(),
-    Product.find({ name: { $in: [...new Set([...batchNames, ...refNames])] } }, 'name').lean(),
+    Product.find({ name: { $in: [...new Set([...batchNames, ...linkNames])] } }, 'name').lean(),
   ]);
   const dbCatNames = new Set(dbCats.map((c) => c.name));
   const dbProductNames = new Set(dbProducts.map((p) => p.name));
@@ -107,58 +97,44 @@ async function validateBatch(body) {
     else if (!catNames.has(category) && !dbCatNames.has(category))
       errors.push({ name: label, message: `التصنيف "${category}" مش موجود في الدفعة ولا في القاعدة` });
 
-    if (p.assets != null && !Array.isArray(p.assets)) errors.push({ name: label, message: 'assets لازم تكون array' });
-    if (p.sources != null && !Array.isArray(p.sources)) errors.push({ name: label, message: 'sources لازم تكون array' });
+    const unit = str(p.unit);
+    if (!unit) errors.push({ name: label, message: 'unit مطلوب (لتر، كيلو، رغيف…)' });
+    const status = p.status == null ? 'published' : str(p.status);
+    if (!['draft', 'published'].includes(status))
+      errors.push({ name: label, message: 'status لازم يكون draft أو published' });
 
-    const comps = Array.isArray(p.components) ? p.components : null;
-    if (!comps || !comps.length) {
-      errors.push({ name: label, message: 'components مطلوبة ومجموع نسبها 100' });
+    if (p.components != null)
+      errors.push({ name: label, message: 'الشكل القديم (components) اتلغى. ابعت شجرة breakdown: مراحل ← مجموعات ← بنود دقيقة' });
+    if (p.sources != null && !Array.isArray(p.sources)) errors.push({ name: label, message: 'sources لازم تكون array' });
+    if (!Array.isArray(p.breakdown) || !p.breakdown.length) {
+      errors.push({ name: label, message: 'breakdown مطلوبة: مراحل المنتج ونسبها' });
       return;
     }
 
-    const components = [];
-    let sum = 0;
-    comps.forEach((c, j) => {
-      const where = `${label} › مكوّن ${j + 1}`;
-      if (!c || typeof c !== 'object') return errors.push({ name: label, message: `${where}: لازم يكون object` });
-      if (!KINDS.includes(c.kind))
-        errors.push({ name: label, message: `${where}: kind لازم يكون واحد من ${KINDS.join(', ')}` });
-      const percent = typeof c.percent === 'string' && c.percent.trim() ? Number(c.percent) : c.percent;
-      if (typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100)
-        errors.push({ name: label, message: `${where}: percent لازم يكون رقم بين 0 و100` });
-      else sum += percent;
-
-      const comp = { kind: c.kind, percent };
-      if (c.kind === 'product') {
-        const ref = str(c.ref);
-        if (!ref) errors.push({ name: label, message: `${where}: مكوّن من نوع product لازم يكون له ref` });
-        else if (!batchNames.has(ref) && !dbProductNames.has(ref))
-          errors.push({ name: label, message: `${where}: المرجع "${ref}" مش موجود في القاعدة ولا في الدفعة` });
-        else if (ref === name) errors.push({ name: label, message: `${where}: المنتج ما ينفعش يشاور على نفسه` });
-        comp.ref = ref;
-      } else {
-        const cname = str(c.name);
-        if (!cname) errors.push({ name: label, message: `${where}: اسم المكوّن مطلوب` });
-        comp.name = cname;
-      }
-      const source = cleanSource(c.source, label, errors, { estimate: true });
-      if (source) comp.source = source;
-      components.push(comp);
+    const breakdown = cleanTree(p.breakdown, {
+      label,
+      errors,
+      linkKey: 'link',
+      selfName: name,
+      checkLink: (v) => batchNames.has(v) || dbProductNames.has(v),
     });
-
-    if (Math.abs(sum - 100) > 0.01)
-      errors.push({ name: label, message: `مجموع النسب لازم يساوي 100 (الحالي ${round2(sum)})` });
 
     const doc = {
       name,
       category,
+      unit,
+      status,
+      incomplete: p.incomplete === true || p.incomplete === 'true',
+      breakdownDate: str(p.breakdownDate) || undefined,
+      estimate: p.estimate === true || p.estimate === 'true',
       description: p.description == null ? undefined : str(p.description),
-      assets: Array.isArray(p.assets) ? p.assets.map(str).filter(Boolean) : undefined,
       sources: Array.isArray(p.sources)
         ? p.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean)
         : undefined,
-      components,
+      breakdown,
     };
+    const pub = publishError(doc);
+    if (pub) errors.push({ name: label, message: pub });
     products.push(doc);
   });
 
@@ -172,6 +148,14 @@ async function validateBatch(body) {
       existingCategories: dbCatNames,
     },
   };
+}
+
+function linkNames(nodes, out = []) {
+  for (const n of nodes) {
+    if (n.link) out.push(n.link);
+    if (n.children) linkNames(n.children, out);
+  }
+  return out;
 }
 
 async function supportsTransactions() {
@@ -205,39 +189,54 @@ async function applyPlan(plan, { tokenName, session }) {
     for (const c of found) catIds[c.name] = c._id;
   }
 
-  // Pass 1: upsert every product without components so all ids exist.
+  // Pass 1: upsert every product without its tree so all ids exist.
   const ids = {};
   const createdNames = [];
   const updatedNames = [];
   for (const p of plan.products) {
-    const set = { category: catIds[p.category], importBatchId: plan.batchId, lastImportedAt: now };
+    const set = {
+      category: catIds[p.category],
+      unit: p.unit,
+      status: p.status,
+      incomplete: p.incomplete,
+      estimate: p.estimate,
+      importBatchId: plan.batchId,
+      lastImportedAt: now,
+    };
+    if (p.breakdownDate !== undefined) set.breakdownDate = p.breakdownDate;
     if (p.description !== undefined) set.description = p.description;
-    if (p.assets !== undefined) set.assets = p.assets;
     if (p.sources !== undefined) set.sources = p.sources;
     const doc = await Product.findOneAndUpdate(
       { name: p.name },
-      { $set: set, $setOnInsert: { name: p.name, components: [] } },
+      { $set: set, $setOnInsert: { name: p.name, breakdown: [] } },
       { upsert: true, returnDocument: 'after', runValidators: true, ...opts }
     );
     ids[p.name] = doc._id;
     (plan.existingProducts.has(p.name) ? updatedNames : createdNames).push(p.name);
   }
 
-  // Pass 2: resolve refs (batch first, then the database) and write components.
-  const outside = [
-    ...new Set(plan.products.flatMap((p) => p.components.filter((c) => c.ref && !ids[c.ref]).map((c) => c.ref))),
-  ];
+  // Pass 2: resolve links (batch first, then the database) and write each tree.
+  const outside = [...new Set(plan.products.flatMap((p) => linkNames(p.breakdown)))].filter((n) => !ids[n]);
   if (outside.length) {
     const found = await Product.find({ name: { $in: outside } }, 'name', opts).lean();
     for (const f of found) ids[f.name] = f._id;
   }
-  for (const p of plan.products) {
-    const components = p.components.map(({ ref, ...c }) => {
-      if (c.kind !== 'product') return c;
-      if (!ids[ref]) throw new Error(`المرجع "${ref}" اختفى أثناء الاستيراد`);
-      return { ...c, product: ids[ref] };
+  const resolve = (nodes) =>
+    nodes.map(({ link, children, ...n }) => {
+      const out = { ...n };
+      if (link) {
+        if (!ids[link]) throw new Error(`المنتج المربوط "${link}" اختفى أثناء الاستيراد`);
+        out.linkedProduct = ids[link];
+      }
+      if (children) out.children = resolve(children);
+      return out;
     });
-    await Product.updateOne({ _id: ids[p.name] }, { $set: { components } }, { runValidators: true, ...opts });
+  for (const p of plan.products) {
+    await Product.updateOne(
+      { _id: ids[p.name] },
+      { $set: { breakdown: resolve(p.breakdown) } },
+      { runValidators: true, ...opts }
+    );
   }
 
   await ImportBatch.findOneAndUpdate(

@@ -5,49 +5,53 @@ const { MongoMemoryServer, MongoMemoryReplSet } = require('mongodb-memory-server
 const mongoose = require('mongoose');
 
 process.env.ADMIN_TOKEN = 'admin-test-token';
-process.env.IMPORT_API_TOKENS = 'bilal:bilal-test-token,agent1:agent-test-token';
+process.env.IMPORT_API_TOKENS = 'bilal:bilal-test-token,shahab:shahab-test-token';
 process.env.IMPORT_RATE_LIMIT = '1000';
 
 const app = require('../src/app');
 const Category = require('../src/models/Category');
 const Product = require('../src/models/Product');
+const ImportBatch = require('../src/models/ImportBatch');
+const milk = require('../data/milk-import.json');
 
 let mongod, server, base;
 
-const api = async (method, path, body, token = 'bilal-test-token') => {
+const api = async (method, path, body, token = 'shahab-test-token') => {
   const headers = { 'content-type': 'application/json' };
   if (token) headers['x-api-token'] = token;
   const r = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
-  return { status: r.status, body: await r.json() };
+  return { status: r.status, body: r.status === 204 ? null : await r.json() };
 };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const milkBatch = (over = {}) => ({ ...clone(milk), dryRun: false, ...over });
 
-const batch = (over = {}) => ({
-  batchId: 'batch-test-1',
-  categories: [{ name: 'زيوت وسكر', description: 'السكر والزيوت', order: 9 }],
+// Small feed product + milk that links one of its items to it.
+const linkedBatch = () => ({
+  batchId: 'link-1',
+  categories: [{ name: 'أعلاف' }, { name: 'ألبان' }],
   products: [
-    // Refers to a product that comes LATER in the same batch.
     {
-      name: '  سكر مكرر (بنجر)  ',
-      category: 'زيوت وسكر',
-      description: 'سكر أبيض من البنجر',
-      assets: ['مصنع سكر'],
-      sources: [{ url: 'https://www.egyin.com/article/149682/', title: 'إيجي إن', date: '2026-09-26' }],
-      components: [
-        { kind: 'product', ref: 'بنجر السكر', percent: 72, source: { url: 'https://almalnews.com/2108216/', date: '2026-04-14' } },
-        { kind: 'energy', name: 'بخار ووقود المصنع', percent: 8, source: { note: 'تقديري', estimate: true } },
-        { kind: 'labor', name: 'عمالة المصنع', percent: 20 },
+      name: 'لبن',
+      category: 'ألبان',
+      unit: 'لتر',
+      breakdown: [
+        {
+          name: 'خام',
+          percent: 100,
+          children: [{ name: 'علف مركز', spec: '19% بروتين', leaf: true, percent: 100, link: 'علف مركز 19%' }],
+        },
       ],
     },
     {
-      name: 'بنجر السكر',
-      category: 'زيوت وسكر',
-      components: [
-        { kind: 'other', name: 'إيجار الأرض', percent: 60.5 },
-        { kind: 'labor', name: 'عامل زراعة', percent: 39.5 },
+      name: 'علف مركز 19%',
+      category: 'أعلاف',
+      unit: 'كيلو',
+      breakdown: [
+        { name: 'ذرة صفراء', spec: 'مجروشة', leaf: true, percent: 60 },
+        { name: 'كسب فول صويا', spec: '44% بروتين', leaf: true, percent: 40 },
       ],
     },
   ],
-  ...over,
 });
 
 async function setup(replSet) {
@@ -65,174 +69,159 @@ async function teardown() {
   await mongoose.disconnect();
   await mongod.stop();
 }
+async function reset() {
+  await mongoose.connection.db.dropDatabase();
+  await Product.syncIndexes();
+  await Category.syncIndexes();
+}
 
-describe('import (standalone mongod, in-memory validation)', () => {
+describe('price breakdown (standalone mongod)', () => {
   before(() => setup(false));
   after(teardown);
-  beforeEach(async () => {
-    await mongoose.connection.db.dropDatabase();
-    await Product.syncIndexes();
-    await Category.syncIndexes();
-  });
+  beforeEach(reset);
 
   test('rejects a missing or wrong token', async () => {
-    assert.equal((await api('POST', '/api/products/import', batch(), null)).status, 401);
-    assert.equal((await api('POST', '/api/products/import', batch(), 'nope')).status, 401);
+    assert.equal((await api('POST', '/api/products/import', milkBatch(), null)).status, 401);
+    assert.equal((await api('POST', '/api/products/import', milkBatch(), 'nope')).status, 401);
   });
 
-  test('valid batch with a same-batch ref (out of order) imports and links', async () => {
-    const r = await api('POST', '/api/products/import', batch());
+  test('dryRun validates the milk tree without writing', async () => {
+    const r = await api('POST', '/api/products/import', milkBatch({ dryRun: true }));
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual(r.body, { batchId: 'batch-test-1', dryRun: false, created: 2, updated: 0, categoriesCreated: 1, errors: [] });
-
-    const sugar = await Product.findOne({ name: 'سكر مكرر (بنجر)' }).lean();
-    const beet = await Product.findOne({ name: 'بنجر السكر' }).lean();
-    assert.ok(sugar && beet, 'names are trimmed');
-    assert.equal(String(sugar.components[0].product), String(beet._id));
-    assert.equal(sugar.components[1].source.estimate, true);
-    assert.equal(sugar.sources[0].title, 'إيجي إن');
-    assert.equal(sugar.importBatchId, 'batch-test-1');
-    assert.ok(sugar.lastImportedAt instanceof Date);
-
-    const s = await api('GET', '/api/products/import/batch-test-1');
-    assert.equal(s.status, 200);
-    assert.equal(s.body.productCount, 2);
-    assert.equal(s.body.tokenName, 'bilal');
-  });
-
-  test('ADMIN_TOKEN also works (Bearer)', async () => {
-    const r = await fetch(base + '/api/products/import', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer admin-test-token' },
-      body: JSON.stringify(batch({ dryRun: true })),
-    });
-    assert.equal(r.status, 200);
-  });
-
-  test('batch summing to 99 is rejected and nothing is written', async () => {
-    const b = batch();
-    b.products[1].components[1].percent = 38.5; // 60.5 + 38.5 = 99
-    const r = await api('POST', '/api/products/import', b);
-    assert.equal(r.status, 400);
-    assert.equal(r.body.errors.length, 1);
-    assert.equal(r.body.errors[0].name, 'بنجر السكر');
-    assert.match(r.body.errors[0].message, /99/);
-    assert.equal(await Product.countDocuments(), 0);
-    assert.equal(await Category.countDocuments(), 0);
-  });
-
-  test('missing ref is rejected and nothing is written', async () => {
-    const b = batch();
-    b.products[0].components[0].ref = 'منتج مش موجود';
-    const r = await api('POST', '/api/products/import', b);
-    assert.equal(r.status, 400);
-    assert.match(r.body.errors[0].message, /منتج مش موجود/);
+    assert.deepEqual([r.body.dryRun, r.body.created, r.body.errors.length], [true, 1, 0]);
     assert.equal(await Product.countDocuments(), 0);
   });
 
-  test('ref to a product already in the database resolves', async () => {
-    assert.equal((await api('POST', '/api/products/import', batch())).status, 200);
-    const r = await api('POST', '/api/products/import', {
-      batchId: 'batch-test-2',
-      products: [
-        { name: 'حلويات', category: 'زيوت وسكر', components: [{ kind: 'product', ref: 'سكر مكرر (بنجر)', percent: 100 }] },
-      ],
-    });
+  test('milk imports and every percentOfTotal is the product of parent percents', async () => {
+    const r = await api('POST', '/api/products/import', milkBatch());
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.created, 1);
+    assert.equal((await ImportBatch.findOne({ batchId: milk.batchId })).tokenName, 'shahab');
+
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
+    assert.equal(b.balanced, true);
+    assert.equal(b.product.unit, 'لتر');
+    const raw = b.children.find((n) => n.name === 'حليب خام');
+    const feed = raw.children.find((n) => n.name === 'الأعلاف');
+    const conc = feed.children.find((n) => n.name === 'علف مركز');
+    assert.equal(raw.percentOfTotal, 55);
+    assert.equal(feed.percentOfTotal, 33);
+    assert.equal(conc.percentOfTotal, 14.85);
+    assert.equal(conc.percentOfParent, 45);
+    assert.deepEqual([conc.spec, conc.quantity, conc.quantityUnit, conc.estimate], ['19% بروتين', 0.45, 'كجم', true]);
+    // Leaves add back up to 100% of the product.
+    const leaves = [];
+    const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
+    walk(b.children);
+    assert.ok(Math.abs(leaves.reduce((s, x) => s + x, 0) - 100) < 1e-6);
+    // No money anywhere in the response.
+    assert.doesNotMatch(JSON.stringify(b), /price|cost|egp|جنيه/i);
   });
 
   test('re-import is idempotent', async () => {
-    assert.equal((await api('POST', '/api/products/import', batch())).status, 200);
-    const first = await Product.find().sort({ name: 1 }).lean();
-    const r = await api('POST', '/api/products/import', batch());
-    assert.equal(r.status, 200);
-    assert.equal(r.body.created, 0);
-    assert.equal(r.body.updated, 2);
-    assert.equal(r.body.categoriesCreated, 0);
-    const second = await Product.find().sort({ name: 1 }).lean();
-    assert.equal(second.length, 2);
-    assert.equal(await Category.countDocuments(), 1);
-    for (let i = 0; i < first.length; i++) {
-      assert.equal(String(first[i]._id), String(second[i]._id));
-      assert.deepEqual(
-        second[i].components.map((c) => [c.kind, c.name, c.percent, String(c.product || '')]),
-        first[i].components.map((c) => [c.kind, c.name, c.percent, String(c.product || '')])
-      );
-    }
+    await api('POST', '/api/products/import', milkBatch());
+    const r = await api('POST', '/api/products/import', milkBatch());
+    assert.deepEqual([r.body.created, r.body.updated], [0, 1]);
+    assert.equal(await Product.countDocuments(), 1);
   });
 
-  test('dryRun validates without writing', async () => {
-    const r = await api('POST', '/api/products/import', batch({ dryRun: true }));
-    assert.equal(r.status, 200);
-    assert.equal(r.body.dryRun, true);
-    assert.equal(r.body.created, 2);
-    assert.equal(await Product.countDocuments(), 0);
-    const bad = batch({ dryRun: true });
-    bad.products[0].components[0].percent = 71;
-    assert.equal((await api('POST', '/api/products/import', bad)).status, 400);
-  });
-
-  test('rejects non-http source urls, unknown category and duplicate names', async () => {
-    const b = batch();
-    b.products[0].sources[0].url = 'javascript:alert(1)';
-    b.products[1].category = 'مش موجود';
-    b.products.push({ ...b.products[1], category: 'زيوت وسكر' });
-    const r = await api('POST', '/api/products/import', b);
+  test('imbalance is rejected for published, nothing written; draft is accepted', async () => {
+    const bad = milkBatch();
+    bad.products[0].breakdown[0].children[0].percent = 57; // الأعلاف 60 -> 57: حليب خام sums to 97
+    const r = await api('POST', '/api/products/import', bad);
     assert.equal(r.status, 400);
-    const msgs = r.body.errors.map((e) => e.message).join('\n');
-    assert.match(msgs, /http/);
-    assert.match(msgs, /مش موجود/);
-    assert.match(msgs, /مكرر/);
+    assert.match(r.body.errors[0].message, /حليب خام.*باقي 3%/);
+    assert.equal(await Product.countDocuments(), 0);
+
+    bad.products[0].status = 'draft';
+    assert.equal((await api('POST', '/api/products/import', bad)).status, 200);
+    const p = await Product.findOne().lean();
+    const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
+    assert.equal(b.balanced, false);
+    assert.deepEqual(b.imbalances, [{ path: 'حليب خام', sum: 97, gap: -3 }]);
+    assert.equal(b.children[0].gap, -3);
   });
 
-  test('GET /api/products supports q, category name, updatedSince and includeSources', async () => {
-    await api('POST', '/api/products/import', batch());
-    const get = async (qs) => (await fetch(`${base}/api/products?${qs}`)).json();
-    const byName = await get('q=' + encodeURIComponent('بنجر'));
-    assert.equal(byName.length, 2);
-    assert.equal(byName[0].sources, undefined);
-    assert.equal(byName.find((p) => p.name.startsWith('سكر')).components[0].source, undefined);
-    const withSrc = await get('includeSources=1&q=' + encodeURIComponent('سكر مكرر'));
-    assert.equal(withSrc.length, 1);
-    assert.equal(withSrc[0].sources.length, 1);
-    assert.ok(withSrc[0].components[0].source.url);
-    assert.equal((await get('category=' + encodeURIComponent('زيوت وسكر'))).length, 2);
-    const cat = await Category.findOne().lean();
-    assert.equal((await get('category=' + cat._id)).length, 2);
-    assert.equal((await get('category=' + encodeURIComponent('غير موجود'))).length, 0);
-    assert.equal((await get('updatedSince=' + new Date(Date.now() + 60000).toISOString())).length, 0);
-    assert.equal((await get('updatedSince=2000-01-01')).length, 2);
-    assert.equal((await fetch(`${base}/api/products?updatedSince=garbage`)).status, 400);
+  test('a leaf with a generic name and no spec is rejected', async () => {
+    const bad = milkBatch();
+    bad.products[0].breakdown[0].children[0].children[0] = { name: 'أعلاف', leaf: true, percent: 45 };
+    const r = await api('POST', '/api/products/import', bad);
+    assert.equal(r.status, 400);
+    assert.match(r.body.errors.map((e) => e.message).join('\n'), /أعلاف: بند دقيق \(leaf\) من غير مواصفة/);
   });
 
-  test('old-style products (no sources) still work through the cost tree', async () => {
-    const cat = await Category.create({ name: 'قديم' });
-    const p = await Product.create({ name: 'قديم', category: cat._id, components: [{ kind: 'labor', name: 'عامل', percent: 100 }] });
-    const t = await (await fetch(`${base}/api/products/${p._id}/tree`)).json();
-    assert.equal(t.stats.totals.labor, 100);
+  test('money fields and the old components shape are rejected', async () => {
+    const bad = milkBatch();
+    bad.products[0].breakdown[0].price = 12;
+    bad.products[0].components = [];
+    const msgs = (await api('POST', '/api/products/import', bad)).body.errors.map((e) => e.message).join('\n');
+    assert.match(msgs, /"price" مرفوض/);
+    assert.match(msgs, /components\) اتلغى/);
+  });
+
+  test('linked product resolves by name and does not change the math', async () => {
+    const r = await api('POST', '/api/products/import', linkedBatch());
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const milkP = await Product.findOne({ name: 'لبن' }).lean();
+    const b = (await api('GET', `/api/products/${milkP._id}/breakdown`)).body;
+    const item = b.children[0].children[0];
+    assert.equal(item.linkedProduct.name, 'علف مركز 19%');
+    assert.equal(item.percentOfTotal, 100);
+    assert.equal(item.children, undefined);
+
+    const missing = linkedBatch();
+    missing.products.pop();
+    missing.products[0].breakdown[0].children[0].link = 'منتج مش موجود';
+    const m = await api('POST', '/api/products/import', missing);
+    assert.equal(m.status, 400);
+    assert.match(m.body.errors[0].message, /المنتج المربوط "منتج مش موجود" مش موجود/);
+
+    // A linked product cannot be deleted while it is referenced.
+    const feed = await Product.findOne({ name: 'علف مركز 19%' }).lean();
+    const del = await fetch(`${base}/api/products/${feed._id}`, { method: 'DELETE', headers: { authorization: 'Bearer admin-test-token' } });
+    assert.equal(del.status, 409);
+  });
+
+  test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {
+    await api('POST', '/api/products/import', milkBatch());
+    const p = await Product.findOne().lean();
+    const body = { ...p, category: String(p.category), status: 'published' };
+    body.breakdown[0].percent = 50;
+    const put = (b) =>
+      fetch(`${base}/api/products/${p._id}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer admin-test-token' },
+        body: JSON.stringify(b),
+      });
+    const r1 = await put(body);
+    assert.equal(r1.status, 400);
+    assert.match((await r1.json()).message, /زيادة|باقي 5%/);
+    assert.equal((await put({ ...body, status: 'draft' })).status, 200);
+    assert.equal((await put({ ...body, incomplete: true })).status, 200);
+  });
+
+  test('list hides the tree and filters by status', async () => {
+    await api('POST', '/api/products/import', milkBatch());
+    const all = (await api('GET', '/api/products?status=published')).body;
+    assert.equal(all.length, 1);
+    assert.equal(all[0].breakdown, undefined);
+    assert.equal((await api('GET', '/api/products?status=draft')).body.length, 0);
   });
 
   test('body over 1MB is rejected with 413', async () => {
-    const b = batch();
-    b.products[0].description = 'x'.repeat(1.1 * 1024 * 1024);
-    assert.equal((await api('POST', '/api/products/import', b)).status, 413);
+    const big = milkBatch({ pad: 'x'.repeat(1_100_000) });
+    assert.equal((await api('POST', '/api/products/import', big)).status, 413);
   });
 });
 
-describe('import (replica set, transaction)', () => {
+describe('price breakdown (replica set, transaction)', () => {
   before(() => setup(true));
   after(teardown);
 
-  test('valid batch imports inside a transaction', async () => {
-    const r = await api('POST', '/api/products/import', batch());
+  test('milk imports inside a transaction', async () => {
+    const r = await api('POST', '/api/products/import', milkBatch());
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.created, 2);
-    const s = await api('GET', '/api/products/import/batch-test-1');
-    assert.equal(s.status, 200);
-    const ImportBatch = require('../src/models/ImportBatch');
-    assert.equal((await ImportBatch.findOne({ batchId: 'batch-test-1' }).lean()).transaction, true);
-    const again = await api('POST', '/api/products/import', batch());
-    assert.equal(again.body.updated, 2);
+    assert.equal((await ImportBatch.findOne({ batchId: milk.batchId })).transaction, true);
   });
 });
