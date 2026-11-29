@@ -88,7 +88,7 @@ def farm(pct, name, fert, seed_spec, land=28):
     """A crop stage. fert: list of (product, pct)."""
     fert_pct = sum(p for _, p in fert)
     kids = [
-        R("استخدام الأرض", land, "قيمة استخدام الفدان"),
+        R("استخدام الأرض", land, "بقيمة إيجار الفدان، الأرض ما بتتهلكش"),
         R("استخدام الجرار والمعدات الزراعية", 10),
         E("سولار الميكنة والري", 13),
         L("عمالة زراعية", 14),
@@ -349,6 +349,36 @@ milk = product("حليب بقري مبستر", "ألبان", "لتر",
     ]),
     G("البائع النهائي", 3, [P("ربح البائع النهائي", 100)], "سوبر ماركت، هايبر ماركت، بقالة، كشك"),
 ])
+
+# Useful life (years) each owned asset's cost is spread over. Estimates (typical market practice,
+# not legal tax rates). Land is NOT depreciated: it is priced at its rental value, so it has no life.
+LIFE = {
+    "إهلاك المزرعة": 25, "ماكينة حلب": 10, "خزان تبريد لبن": 12, "إهلاك عربية نقل مبردة": 8,
+    "استخدام العيادة والعربية": 8, "استخدام أجهزة المعمل": 8, "استخدام ماكينة الطباعة النافثة": 7,
+    "أجهزة ومكتب الوكالة": 5, "استخدام ماكينة الطباعة": 10, "عرض في الثلاجة عند البائع": 8,
+    "استخدام خلاط وخط التعبئة": 12, "استخدام عربية النقل": 8, "استخدام المخزن أو المحل": 25,
+    "استخدام السفينة والحاوية": 25, "أرضيات وساحات الميناء": 30, "استخدام المصنع والمعدات": 15,
+    "استخدام الجرار والمعدات الزراعية": 12, "استخدام مصنع الأسمدة": 20, "استخدام ماكينة التعبئة": 10,
+    "استخدام معدات التعدين": 10, "استخدام المصنع": 20, "استخدام مجمع البتروكيماويات": 25,
+    "استخدام خط النفخ والطباعة": 12, "مخازن الفرز": 20, "استخدام ماكينة الورق": 20,
+    "استخدام ماكينة الكوروجيتور": 15, "استخدام المعصرة": 20, "استخدام المطحن": 25,
+    "استخدام الخلاط والمصنع": 15, "استخدام الفرّامة والجرار": 10, "استخدام المكبس": 10,
+    "استخدام الملاحات": 20, "استخدام المصنع وخط التعبئة": 15, "استخدام المعامل وغرف التبريد": 15,
+}
+RENTAL_VALUE = {"استخدام الأرض"}  # priced at rental value, never depreciated
+
+def set_life(nodes):
+    for n in nodes:
+        if n.get("children"):
+            set_life(n["children"])
+        elif n.get("endReason") == "rent":
+            if n["name"] in LIFE:
+                n["lifeYears"] = LIFE[n["name"]]
+            elif n["name"] not in RENTAL_VALUE:
+                raise SystemExit(f"no useful life for rent item: {n['name']}")
+
+for p in products + [milk]:
+    set_life(p["breakdown"])
 
 # Milk first (tests edit products[0]); links resolve anywhere in the batch.
 body = {"batchId": "milk-supply-chain-2026-11-29", "dryRun": True, "categories": CATS, "products": [milk] + products}

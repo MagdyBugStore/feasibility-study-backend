@@ -200,6 +200,12 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal((await api('POST', '/api/products/import', batch)).status, 200);
     const p = await Product.findOne({ name: 'منتج تجربة' }).lean();
     assert.equal(p.breakdown[0].children[0].endReason, 'labor');
+    // lifeYears only on إهلاك (rent) leaves.
+    const bad = JSON.parse(JSON.stringify(batch));
+    bad.products[0].breakdown[0].children[0].lifeYears = 10; // a labor leaf
+    const r = await api('POST', '/api/products/import', bad);
+    assert.equal(r.status, 400);
+    assert.match(r.body.errors[0].message, /lifeYears \(مدة الإهلاك\) لبنود الإهلاك بس/);
     const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
     assert.deepEqual(b.children[0].children.map((n) => n.endReason), ['labor', 'scattered']);
     assert.equal(b.completeness, 100);
@@ -274,6 +280,24 @@ describe('price breakdown (standalone mongod)', () => {
     assert.ok(diesel.places.length > 3); // milk itself plus many linked products
     assert.ok(diesel.places.some((pl) => pl.path.includes('علف مركز 19% بروتين')));
     assert.equal((await api('GET', `/api/products/${p._id}/ends/profit`)).status, 400);
+    const b2 = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
+    const machine = b2.children[0].children.find((n) => n.name === 'إهلاك المعدات').children[0];
+    assert.deepEqual([machine.name, machine.endReason, machine.lifeYears], ['ماكينة حلب', 'rent', 10]);
+  });
+
+  test('export returns the import shape and round-trips through the import API', async () => {
+    await api('POST', '/api/products/import', milkBatch());
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    const ex = (await api('GET', `/api/products/${p._id}/export`)).body;
+    assert.equal(ex.products.length, milk.products.length); // milk + every linked product
+    assert.equal(ex.products[0].name, 'حليب بقري مبستر');
+    const conc = ex.products[0].breakdown[0].children[0].children[0];
+    assert.equal(conc.link, 'علف مركز 19% بروتين');
+    const only = (await api('GET', `/api/products/${p._id}/export?linked=0`)).body;
+    assert.equal(only.products.length, 1);
+    const r = await api('POST', '/api/products/import', { ...ex, dryRun: false });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual([r.body.created, r.body.updated], [0, milk.products.length]);
   });
 
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {

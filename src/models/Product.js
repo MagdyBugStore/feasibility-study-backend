@@ -24,6 +24,9 @@ const nodeSchema = new mongoose.Schema({
   // Physical quantity per one product unit (not money), e.g. 0.45 كجم per لتر.
   quantity: { type: Number, min: 0 },
   quantityUnit: { type: String, trim: true },
+  // إهلاك (rent) leaves only: useful life in years the owned asset's cost is spread over.
+  // Missing on a rent leaf = priced at its rental value (e.g. land, which doesn't depreciate).
+  lifeYears: { type: Number, min: 0, max: 100 },
   // leaf: true = an exact detailed item; must carry a spec and cannot have children.
   leaf: { type: Boolean },
   estimate: { type: Boolean },

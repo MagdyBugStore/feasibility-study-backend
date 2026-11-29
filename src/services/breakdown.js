@@ -116,6 +116,14 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
           errors.push({ name: label, message: `${at}: endReason للبنود الأخيرة بس (اللي ملهاش بنود تحتها)` });
         else out.endReason = reason;
       }
+      if (n.lifeYears != null && n.lifeYears !== '') {
+        const y = toNum(n.lifeYears);
+        if (typeof y !== 'number' || !Number.isFinite(y) || y <= 0 || y > 100)
+          errors.push({ name: label, message: `${at}: lifeYears لازم يكون عدد سنين بين 0 و100` });
+        else if (out.endReason !== 'rent')
+          errors.push({ name: label, message: `${at}: lifeYears (مدة الإهلاك) لبنود الإهلاك بس (endReason: rent)` });
+        else out.lifeYears = y;
+      }
       if (kids != null && !Array.isArray(kids)) errors.push({ name: label, message: `${at}: children لازم تكون array` });
       if (hasKids) out.children = walk(kids, at, depth + 1).filter(Boolean);
       return out;
@@ -173,6 +181,7 @@ function computeBreakdown(product, linked = new Map()) {
           percentOfTotal: round(percentOfTotal),
           quantity: n.quantity,
           quantityUnit: n.quantityUnit,
+          lifeYears: n.lifeYears,
           estimate: Boolean(estimate),
           source: n.source,
         };

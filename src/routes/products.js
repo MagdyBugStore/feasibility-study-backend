@@ -5,6 +5,7 @@ const Category = require('../models/Category');
 const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
 const { endItems } = require('../services/endItems');
+const { exportProduct } = require('../services/exportProduct');
 
 const END_TYPES = ['labor', 'energy', 'rent', 'scattered', 'linked', 'pending'];
 
@@ -118,6 +119,13 @@ router.get('/:id/breakdown', async (req, res) => {
     if (n.children) mark(n.children);
   });
   mark(out.children);
+  res.json(out);
+});
+
+// The product (plus every product it links to, unless ?linked=0) in the import API's shape.
+router.get('/:id/export', async (req, res) => {
+  const out = await exportProduct(req.params.id, { withLinked: req.query.linked !== '0' });
+  if (!out) return res.status(404).json({ message: 'المنتج غير موجود' });
   res.json(out);
 });
 

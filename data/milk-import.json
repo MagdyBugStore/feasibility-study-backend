@@ -138,7 +138,8 @@
                       "name": "استخدام العيادة والعربية",
                       "percent": 10,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 8
                     },
                     {
                       "name": "ربح العيادة",
@@ -198,7 +199,8 @@
                               "leaf": true,
                               "percent": 25,
                               "estimate": true,
-                              "endReason": "rent"
+                              "endReason": "rent",
+                              "lifeYears": 15
                             },
                             {
                               "name": "عمالة المصنع",
@@ -230,7 +232,8 @@
                                   "leaf": true,
                                   "percent": 60,
                                   "estimate": true,
-                                  "endReason": "rent"
+                                  "endReason": "rent",
+                                  "lifeYears": 25
                                 },
                                 {
                                   "name": "وقود السفينة",
@@ -256,7 +259,8 @@
                                   "name": "أرضيات وساحات الميناء",
                                   "percent": 45,
                                   "estimate": true,
-                                  "endReason": "rent"
+                                  "endReason": "rent",
+                                  "lifeYears": 30
                                 },
                                 {
                                   "name": "مستخلص جمركي وعمال تفريغ",
@@ -297,7 +301,8 @@
                       "name": "استخدام خلاط وخط التعبئة",
                       "percent": 20,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 12
                     },
                     {
                       "name": "عمالة",
@@ -336,7 +341,8 @@
               "name": "إهلاك المزرعة",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "إهلاك المعدات",
@@ -346,13 +352,15 @@
                   "name": "ماكينة حلب",
                   "percent": 60,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 10
                 },
                 {
                   "name": "خزان تبريد لبن",
                   "percent": 40,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 12
                 }
               ]
             }
@@ -390,7 +398,8 @@
                   "name": "استخدام أجهزة المعمل",
                   "percent": 40,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 8
                 },
                 {
                   "name": "كهرباء المعمل",
@@ -460,7 +469,8 @@
               "name": "إهلاك عربية نقل مبردة",
               "percent": 33.33,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -512,7 +522,8 @@
                   "name": "استخدام ماكينة الطباعة النافثة",
                   "percent": 50,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 7
                 },
                 {
                   "name": "عامل الخط",
@@ -563,7 +574,8 @@
                   "name": "أجهزة ومكتب الوكالة",
                   "percent": 15,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 5
                 },
                 {
                   "name": "كهرباء",
@@ -588,7 +600,8 @@
                   "name": "استخدام ماكينة الطباعة",
                   "percent": 30,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 10
                 },
                 {
                   "name": "عمالة المطبعة",
@@ -633,7 +646,8 @@
               "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             }
           ]
         },
@@ -692,7 +706,8 @@
               "leaf": true,
               "percent": 17,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المصنع",
@@ -720,7 +735,8 @@
               "name": "استخدام ماكينة التعبئة",
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 10
             },
             {
               "name": "عمال التعبئة",
@@ -755,7 +771,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -786,7 +803,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -852,7 +870,8 @@
                   "name": "استخدام معدات التعدين",
                   "percent": 30,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 10
                 },
                 {
                   "name": "ربح شركة التعدين",
@@ -883,7 +902,8 @@
               "leaf": true,
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المصنع",
@@ -909,7 +929,8 @@
               "name": "استخدام ماكينة التعبئة",
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 10
             },
             {
               "name": "عمال التعبئة",
@@ -944,7 +965,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -975,7 +997,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1039,7 +1062,8 @@
               "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "مهندسين وفنيين وعمال",
@@ -1075,7 +1099,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -1105,7 +1130,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1170,7 +1196,8 @@
               "leaf": true,
               "percent": 25,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 15
             },
             {
               "name": "عمالة المصنع",
@@ -1202,7 +1229,8 @@
                   "leaf": true,
                   "percent": 60,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 25
                 },
                 {
                   "name": "وقود السفينة",
@@ -1228,7 +1256,8 @@
                   "name": "أرضيات وساحات الميناء",
                   "percent": 45,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 30
                 },
                 {
                   "name": "مستخلص جمركي وعمال تفريغ",
@@ -1273,7 +1302,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1341,7 +1371,8 @@
               "leaf": true,
               "percent": 12,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "عمال الخط",
@@ -1377,7 +1408,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -1407,7 +1439,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1465,7 +1498,8 @@
                   "name": "مخازن الفرز",
                   "percent": 20,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 20
                 },
                 {
                   "name": "ربح تاجر الدشت",
@@ -1489,7 +1523,8 @@
               "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المصنع",
@@ -1525,7 +1560,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -1555,7 +1591,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1624,7 +1661,8 @@
               "leaf": true,
               "percent": 14.2,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 15
             },
             {
               "name": "عمالة المصنع",
@@ -1660,7 +1698,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -1690,7 +1729,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1736,7 +1776,7 @@
           "children": [
             {
               "name": "استخدام الأرض",
-              "spec": "قيمة استخدام الفدان",
+              "spec": "بقيمة إيجار الفدان، الأرض ما بتتهلكش",
               "leaf": true,
               "percent": 30,
               "estimate": true,
@@ -1746,7 +1786,8 @@
               "name": "استخدام الجرار والمعدات الزراعية",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "سولار الميكنة والري",
@@ -1807,7 +1848,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -1837,7 +1879,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -1883,7 +1926,7 @@
           "children": [
             {
               "name": "استخدام الأرض",
-              "spec": "قيمة استخدام الفدان",
+              "spec": "بقيمة إيجار الفدان، الأرض ما بتتهلكش",
               "leaf": true,
               "percent": 28,
               "estimate": true,
@@ -1893,7 +1936,8 @@
               "name": "استخدام الجرار والمعدات الزراعية",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "سولار الميكنة والري",
@@ -1944,7 +1988,8 @@
                   "leaf": true,
                   "percent": 60,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 25
                 },
                 {
                   "name": "وقود السفينة",
@@ -1970,7 +2015,8 @@
                   "name": "أرضيات وساحات الميناء",
                   "percent": 45,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 30
                 },
                 {
                   "name": "مستخلص جمركي وعمال تفريغ",
@@ -2016,7 +2062,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -2062,7 +2109,7 @@
           "children": [
             {
               "name": "استخدام الأرض",
-              "spec": "قيمة استخدام الفدان",
+              "spec": "بقيمة إيجار الفدان، الأرض ما بتتهلكش",
               "leaf": true,
               "percent": 30,
               "estimate": true,
@@ -2072,7 +2119,8 @@
               "name": "استخدام الجرار والمعدات الزراعية",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "سولار الميكنة والري",
@@ -2127,7 +2175,8 @@
               "leaf": true,
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المعصرة",
@@ -2166,7 +2215,8 @@
                   "leaf": true,
                   "percent": 60,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 25
                 },
                 {
                   "name": "وقود السفينة",
@@ -2192,7 +2242,8 @@
                   "name": "أرضيات وساحات الميناء",
                   "percent": 45,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 30
                 },
                 {
                   "name": "مستخلص جمركي وعمال تفريغ",
@@ -2237,7 +2288,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -2301,7 +2353,8 @@
               "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة المطحن",
@@ -2337,7 +2390,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -2367,7 +2421,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -2436,7 +2491,8 @@
                   "leaf": true,
                   "percent": 25,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 15
                 },
                 {
                   "name": "عمالة المصنع",
@@ -2468,7 +2524,8 @@
                       "leaf": true,
                       "percent": 60,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 25
                     },
                     {
                       "name": "وقود السفينة",
@@ -2494,7 +2551,8 @@
                       "name": "أرضيات وساحات الميناء",
                       "percent": 45,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 30
                     },
                     {
                       "name": "مستخلص جمركي وعمال تفريغ",
@@ -2539,7 +2597,8 @@
               "name": "استخدام الخلاط والمصنع",
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 15
             },
             {
               "name": "عمالة",
@@ -2581,7 +2640,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -2611,7 +2671,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -2716,7 +2777,8 @@
               "leaf": true,
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة",
@@ -2752,7 +2814,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -2782,7 +2845,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -2828,7 +2892,7 @@
           "children": [
             {
               "name": "استخدام الأرض",
-              "spec": "قيمة استخدام الفدان",
+              "spec": "بقيمة إيجار الفدان، الأرض ما بتتهلكش",
               "leaf": true,
               "percent": 35,
               "estimate": true,
@@ -2838,7 +2902,8 @@
               "name": "استخدام الجرار والمعدات الزراعية",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "سولار الميكنة والري",
@@ -2889,7 +2954,8 @@
               "name": "استخدام الفرّامة والجرار",
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 10
             },
             {
               "name": "عمالة",
@@ -2924,7 +2990,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -2966,7 +3033,7 @@
           "children": [
             {
               "name": "استخدام الأرض",
-              "spec": "قيمة استخدام الفدان",
+              "spec": "بقيمة إيجار الفدان، الأرض ما بتتهلكش",
               "leaf": true,
               "percent": 40,
               "estimate": true,
@@ -2976,7 +3043,8 @@
               "name": "استخدام الجرار والمعدات الزراعية",
               "percent": 10,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 12
             },
             {
               "name": "سولار الميكنة والري",
@@ -3027,7 +3095,8 @@
               "name": "استخدام المكبس",
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 10
             },
             {
               "name": "عمالة",
@@ -3055,7 +3124,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -3121,7 +3191,8 @@
                   "name": "استخدام الملاحات",
                   "percent": 25,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 20
                 },
                 {
                   "name": "ربح الملاحة",
@@ -3139,7 +3210,8 @@
               "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المصنع",
@@ -3175,7 +3247,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -3205,7 +3278,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -3269,7 +3343,8 @@
               "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 20
             },
             {
               "name": "عمالة المصنع",
@@ -3305,7 +3380,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -3335,7 +3411,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -3404,7 +3481,8 @@
                   "leaf": true,
                   "percent": 25,
                   "estimate": true,
-                  "endReason": "rent"
+                  "endReason": "rent",
+                  "lifeYears": 15
                 },
                 {
                   "name": "عمالة المصنع",
@@ -3436,7 +3514,8 @@
                       "leaf": true,
                       "percent": 60,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 25
                     },
                     {
                       "name": "وقود السفينة",
@@ -3462,7 +3541,8 @@
                       "name": "أرضيات وساحات الميناء",
                       "percent": 45,
                       "estimate": true,
-                      "endReason": "rent"
+                      "endReason": "rent",
+                      "lifeYears": 30
                     },
                     {
                       "name": "مستخلص جمركي وعمال تفريغ",
@@ -3507,7 +3587,8 @@
               "name": "استخدام المصنع وخط التعبئة",
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 15
             },
             {
               "name": "عمالة",
@@ -3556,7 +3637,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -3587,7 +3669,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",
@@ -3647,7 +3730,8 @@
               "name": "استخدام المعامل وغرف التبريد",
               "percent": 30,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 15
             },
             {
               "name": "بيئات زرع ومواد مساعدة",
@@ -3684,7 +3768,8 @@
               "leaf": true,
               "percent": 35,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 8
             },
             {
               "name": "سواق",
@@ -3715,7 +3800,8 @@
               "leaf": true,
               "percent": 32,
               "estimate": true,
-              "endReason": "rent"
+              "endReason": "rent",
+              "lifeYears": 25
             },
             {
               "name": "عمالة البيع والتحميل",

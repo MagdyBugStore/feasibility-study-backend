@@ -51,6 +51,7 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
 | `leaf` | optional | `true` = exact detailed item: must have `spec`, cannot have `children` |
 | `estimate` | optional | `true` = estimated number (inherits the product's `estimate` if omitted). Shown on the site only inside the source popover |
 | `endReason` | leaves only | `labor`, `energy` or `rent` (see below; `profit` = `labor`). Rejected on a node that has `children` |
+| `lifeYears` | إهلاك leaves only | useful life in years the owned asset's cost is spread over («الإهلاك على 10 سنين»). Omit for something priced at its rental value, like land, which doesn't depreciate. Rejected on any other end type |
 | `source` | optional | `{ url, title, date, note }`, url must be http/https |
 | `link` | optional | name of another product (in the batch or DB) that has its own breakdown. Browsing only: it never changes this product's math |
 | `children` | optional | sub-nodes; array order is the display order |
@@ -148,9 +149,20 @@ Status 200 on success, 400 on a validation error, 401 on a bad token.
 - `GET /api/products/:id/breakdown`: the tree with, on every node, `percentOfParent`, `percentOfTotal`
   (the product of percents up to the root), and for nodes with children `childrenSum`, `gap` (negative = missing,
   positive = over) and `balanced`. Top level adds `balanced`, `imbalances[]` and `genericItems[]` (items with no spec).
+- `GET /api/products/:id/export` (public): the product **and every product it links to**, in exactly this import
+  shape (`?linked=0` for the product alone). Edit it and send it back to import. The site shows it under «المصادر».
+- `GET /api/products/:id/ends/:reason` (`labor|energy|rent|scattered|linked|pending`): every item of that end type
+  the price reaches, through linked products, merged by name + spec, with the places each one comes from.
 - `GET /api/products/import/:batchId` (same tokens): summary of the latest run of that batch, including `tokenName`.
 - `GET /api/products?category=<id|name>&q=&status=published&updatedSince=<ISO>&full=1`.
   Without `full=1` the tree and sources are left out.
+
+## Sources after research
+
+When real research is done, put each number's reference in its node's `source` (`url`, `title`, `date`, `note`)
+and the general references in the product's `sources`, set `estimate: false` on the researched numbers, and
+re-import. The product page lists every source (its own and its linked products') at the bottom, under «المصادر»,
+next to the JSON.
 
 ## Legacy data
 
