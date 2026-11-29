@@ -116,6 +116,10 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(milker.endReason, 'labor');
     // labor 4.95+3.3+4.2+2 + energy 4.8+4 + profit 5+2+3 + rent 5.5+2.31+1.54+4 (rounded child percents)
     assert.ok(Math.abs(b.completeness - 46.6) < 0.01, String(b.completeness));
+    const totals = b.endTotals;
+    assert.ok(Math.abs(Object.values(totals).reduce((s, x) => s + x, 0) - 100) < 0.05, JSON.stringify(totals));
+    assert.ok(Math.abs(totals.labor + totals.energy + totals.rent + totals.profit + totals.scattered - b.completeness) < 0.05);
+    assert.equal(totals.profit, 10);
     assert.equal(raw.endReason, undefined); // only leaves carry a reason
     // Leaves add back up to 100% of the product.
     const leaves = [];

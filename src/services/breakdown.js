@@ -153,6 +153,8 @@ function computeBreakdown(product, linked = new Map()) {
   const imbalances = [];
   const threshold = scatterThreshold();
   let completeness = 0;
+  // Share of the product per effective end type of its leaves.
+  const endTotals = { labor: 0, energy: 0, rent: 0, profit: 0, scattered: 0, linked: 0, pending: 0 };
   const build = (list, parentTotal, path, inheritedEstimate) =>
     [...list]
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -187,6 +189,7 @@ function computeBreakdown(product, linked = new Map()) {
         } else {
           node.endReason = leafReason(n, threshold);
           if (VALID_ENDS.includes(node.endReason)) completeness += percentOfTotal;
+          endTotals[node.endReason] += percentOfTotal;
           if (!n.spec) generic.push(at);
         }
         return node;
@@ -215,6 +218,7 @@ function computeBreakdown(product, linked = new Map()) {
     balanced: imbalances.length === 0,
     // Share of the product (%) whose branches reach a valid end (labor, energy, profit, scattered).
     completeness: round(completeness, 2),
+    endTotals: Object.fromEntries(Object.entries(endTotals).map(([k, v]) => [k, round(v, 2)])),
     scatterThreshold: threshold,
     imbalances,
     genericItems: generic,
