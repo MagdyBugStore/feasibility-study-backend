@@ -62,10 +62,11 @@ const BASE_PRODUCTS = [
   },
 ];
 
-// الدفعة التانية (سكر، زيوت، أسمنت، حديد، غزل، أرز، مكرونة، ألبان)
+// الدفعة التانية (سكر، زيوت، أسمنت، حديد، غزل، أرز، مكرونة، ألبان) + التالتة (قصب، تسمين، طوب، سيراميك)
 const batch2 = require('./seed-batch2');
-const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES);
-const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS);
+const batch3 = require('./seed-batch3');
+const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES, batch3.CATEGORIES);
+const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS, batch3.PRODUCTS);
 
 async function run() {
   await mongoose.connect(process.env.MONGO_URI);
