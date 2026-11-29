@@ -4,6 +4,9 @@ const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
+const { endItems } = require('../services/endItems');
+
+const END_TYPES = ['labor', 'energy', 'rent', 'scattered', 'linked', 'pending'];
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const truthy = (v) => ['1', 'true', 'yes'].includes(String(v || '').toLowerCase());
@@ -115,6 +118,15 @@ router.get('/:id/breakdown', async (req, res) => {
     if (n.children) mark(n.children);
   });
   mark(out.children);
+  res.json(out);
+});
+
+// Every item of one end type the product's price reaches, through linked products too.
+router.get('/:id/ends/:reason', async (req, res) => {
+  if (!END_TYPES.includes(req.params.reason))
+    return res.status(400).json({ message: `النوع لازم يكون واحد من ${END_TYPES.join(', ')}` });
+  const out = await endItems(req.params.id, req.params.reason);
+  if (!out) return res.status(404).json({ message: 'المنتج غير موجود' });
   res.json(out);
 });
 

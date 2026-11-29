@@ -261,6 +261,21 @@ describe('price breakdown (standalone mongod)', () => {
     assert.ok(r2.endTotals.linked > 0);
   });
 
+  test('ends/:reason lists every item of that type through linked products, merged', async () => {
+    await api('POST', '/api/products/import', milkBatch());
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
+    for (const r of ['labor', 'energy', 'rent', 'pending']) {
+      const e = (await api('GET', `/api/products/${p._id}/ends/${r}`)).body;
+      assert.ok(Math.abs(e.total - b.endTotals[r]) < 0.05, `${r}: ${e.total} vs ${b.endTotals[r]}`);
+    }
+    const energy = (await api('GET', `/api/products/${p._id}/ends/energy`)).body;
+    const diesel = energy.items.find((i) => i.name === 'سولار' && i.spec === 'وقود العربية');
+    assert.ok(diesel.places.length > 3); // milk itself plus many linked products
+    assert.ok(diesel.places.some((pl) => pl.path.includes('علف مركز 19% بروتين')));
+    assert.equal((await api('GET', `/api/products/${p._id}/ends/profit`)).status, 400);
+  });
+
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne().lean();
