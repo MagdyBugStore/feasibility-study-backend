@@ -66,8 +66,9 @@ const BASE_PRODUCTS = [
 const batch2 = require('./seed-batch2');
 const batch3 = require('./seed-batch3');
 const batch4 = require('./seed-batch4');
-const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES, batch3.CATEGORIES, batch4.CATEGORIES);
-const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS, batch3.PRODUCTS, batch4.PRODUCTS);
+const batch5 = require('./seed-batch5');
+const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES, batch3.CATEGORIES, batch4.CATEGORIES, batch5.CATEGORIES);
+const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS, batch3.PRODUCTS, batch4.PRODUCTS, batch5.PRODUCTS);
 
 async function run() {
   await mongoose.connect(process.env.MONGO_URI);
