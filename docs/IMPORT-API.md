@@ -46,6 +46,7 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
     "description": "…",
     "image": "https://…/milk.jpg",           // optional product photo (http/https), "" clears it
     "imageCredit": { "author": "…", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:…" },
+    "keywords": ["تكلفة لتر اللبن", "سعر لتر اللبن في مصر"], // optional search phrases (max 20, ≤80 chars each)
     "sources": [{ "url": "https://…", "title": "…", "date": "2026-11-01", "note": "…" }],
     "breakdown": [ /* nodes, see below */ ],
     "suggestions": [                          // optional «اقتراحات تشوفها» at the end of the page
@@ -172,6 +173,16 @@ Status 200 on success, 400 on a validation error, 401 on a bad token.
 - `GET /api/products/import/:batchId` (same tokens): summary of the latest run of that batch, including `tokenName`.
 - `GET /api/products?category=<id|name>&q=&status=published&updatedSince=<ISO>&full=1`.
   Without `full=1` the tree and sources are left out.
+
+## Slug (URL) and keywords
+
+- **slug:** every product's page is `/منتج/<slug>`. The slug is made automatically from the Arabic name the
+  first time the product is imported or created («حليب بقري مبستر» → `حليب-بقري-مبستر`), and it never changes
+  when the name changes. Don't send it. Any `/api/products/:id` route also accepts the slug, and the API returns
+  `slug` on products, linked products and suggestions. Old URLs `/products/<id>` and `/products/<id>.html` answer
+  301 to the slug URL.
+- **keywords:** up to 20 real search phrases (from Google autocomplete, Egypt). They go into `<meta name="keywords">`,
+  the JSON-LD Dataset and the «عمليات بحث مرتبطة» line on the page. Sending `keywords` replaces the list.
 
 ## Product image
 
