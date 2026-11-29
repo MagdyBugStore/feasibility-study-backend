@@ -26,6 +26,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/categories', requireAdmin, require('./routes/categories'));
 // Bulk import has its own tokens (IMPORT_API_TOKENS / IMPORT_API_TOKEN / ADMIN_TOKEN).
 app.use('/api', require('./routes/visits'));
+app.use('/api', require('./routes/searchPerf')); // Google Search Console + Bing Webmaster (dashboard only)
 app.use('/api/products/import', require('./routes/import'));
 // Old product URLs (/products/<id> and .html): nginx sends them here, we answer 301 to /منتج/<slug>.
 app.get('/api/redirect/product/:id', async (req, res) => {
