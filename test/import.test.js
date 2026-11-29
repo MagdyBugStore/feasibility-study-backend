@@ -317,6 +317,8 @@ describe('price breakdown (standalone mongod)', () => {
     assert.ok(diesel.places.length > 3); // milk itself plus many linked products
     assert.ok(diesel.places.some((pl) => pl.path.includes('علف مركز 19% بروتين')));
     assert.equal((await api('GET', `/api/products/${p._id}/ends/profit`)).status, 400);
+    const all = (await api('GET', `/api/products/${p._id}/ends`)).body;
+    for (const r of ['labor', 'energy', 'rent', 'pending']) assert.ok(Math.abs(all.types[r].total - b.endTotals[r]) < 0.05, r);
     const b2 = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
     const machine = b2.children[0].children.find((n) => n.name === 'إهلاك المعدات').children[0];
     assert.deepEqual([machine.name, machine.endReason, machine.lifeYears], ['ماكينة حلب', 'rent', 10]);
