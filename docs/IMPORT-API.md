@@ -45,6 +45,7 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
     "estimate": true,                         // default for nodes that don't set estimate
     "description": "…",
     "image": "https://…/milk.jpg",           // optional product photo (http/https), "" clears it
+    "imageCredit": { "author": "…", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:…" },
     "sources": [{ "url": "https://…", "title": "…", "date": "2026-11-01", "note": "…" }],
     "breakdown": [ /* nodes, see below */ ],
     "suggestions": [                          // optional «اقتراحات تشوفها» at the end of the page
@@ -178,6 +179,7 @@ Status 200 on success, 400 on a validation error, 401 on a bad token.
 `/api/uploads/<file>`). Upload: `POST /api/products/:id/image` (admin token) with the raw image as the body and
 `Content-Type: image/jpeg|png|webp`, max 3MB; the dashboard shrinks photos to WebP ≤1600px first because nginx
 accepts at most 1MB per request.
+`imageCredit` (`author`, `license`, `source` page URL) is shown under the photo; it is required for CC BY / BY-SA images.
 
 ## Suggestions («اقتراحات تشوفها»)
 
