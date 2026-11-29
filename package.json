@@ -8,7 +8,9 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/seed.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "migrate:unique-name": "node scripts/migrate-unique-product-name.js"
+    "migrate:unique-name": "node scripts/migrate-unique-product-name.js",
+    "seed:more": "node src/seed-more.js",
+    "verify:seed": "node scripts/verify-seed.js"
   },
   "keywords": [],
   "author": "",
