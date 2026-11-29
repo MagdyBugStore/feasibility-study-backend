@@ -19,6 +19,7 @@ const mongoose = require('mongoose');
     run('seed-more.js');
     await mongoose.connect(uri);
     const Product = require('../src/models/Product');
+    require('../src/models/Category');
     const products = await Product.find({}).populate('components.product', 'name');
     let bad = 0;
     const names = new Set(products.map((p) => p.name));
@@ -30,11 +31,38 @@ const mongoose = require('mongoose');
         console.log('FAIL', p.name, 'sum=', sum, 'missing refs=', missing.join(','));
       }
     }
+    // فحص شجرة التكلفة نفسها لكل منتج (نفس الخدمة اللي الـ API بيستخدمها)
+    const { buildTree } = require('../src/services/costTree');
+    let treeBad = 0;
+    const open = [];
+    for (const p of products) {
+      const t = await buildTree(p._id);
+      const sum = t.stats.totals.labor + t.stats.totals.energy + t.stats.totals.scattered + t.stats.totals.unresolved;
+      if (Math.abs(sum - 100) > 0.05) {
+        treeBad++;
+        console.log('TREE FAIL', p.name, 'sum=', Math.round(sum * 100) / 100);
+      }
+      // «unresolved» هنا معناه بنود kind=other لسه متقسمتش، مش خطأ. بنقيس نسبتها بس.
+      const openShare = t.stats.totals.unresolved + t.stats.totals.scattered;
+      open.push({ name: p.name, share: openShare });
+    }
+    const milk = products.find((p) => p.name === 'حليب');
+    if (milk) {
+      const t = await buildTree(milk._id);
+      console.log('\nأكبر 5 بنود في شجرة «حليب»:');
+      for (const i of t.stats.items.slice(0, 5)) console.log(` - ${i.name} (${i.type}) ${Math.round(i.share * 100) / 100}%`);
+    }
     console.log(`\nعدد المنتجات: ${products.length}`);
     console.log(`منتجات فيها مشكلة: ${bad}`);
-    console.log(bad === 0 ? 'الفحص نجح: كل المنتجات مجموعها 100 وكل المراجع موجودة.' : 'الفحص فشل.');
+    console.log(`شجرات فيها مشكلة: ${treeBad}`);
+    open.sort((a, b) => b.share - a.share);
+    const avg = open.reduce((s, o) => s + o.share, 0) / open.length;
+    console.log(`\nمتوسط نسبة البنود «other» اللي لسه متقسمتش: ${Math.round(avg * 10) / 10}%`);
+    console.log('أعلى 5 منتجات فيها بنود مفتوحة:');
+    for (const o of open.slice(0, 5)) console.log(` - ${o.name}: ${Math.round(o.share * 10) / 10}%`);
+    console.log(bad === 0 && treeBad === 0 ? 'الفحص نجح: كل المنتجات مجموعها 100، كل المراجع موجودة، وكل شجرة تكلفة مجموعها 100.' : 'الفحص فشل.');
     await mongoose.disconnect();
-    process.exitCode = bad === 0 ? 0 : 1;
+    process.exitCode = bad === 0 && treeBad === 0 ? 0 : 1;
   } finally {
     await mongod.stop();
   }
