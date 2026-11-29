@@ -148,6 +148,28 @@ function cleanImage(v, label, errors) {
   return s.slice(0, 2000);
 }
 
+// Image credit: { author, license, source (http/https page of the photo) }. null/{} clears it.
+function cleanImageCredit(v, label, errors) {
+  if (v == null) return undefined;
+  if (typeof v !== 'object' || Array.isArray(v)) {
+    errors.push({ name: label, message: 'imageCredit لازم يكون object فيه author و license و source' });
+    return undefined;
+  }
+  const out = {};
+  for (const k of ['author', 'license', 'source']) {
+    const s = str(v[k]);
+    if (s) out[k] = s.slice(0, k === 'source' ? 2000 : 200);
+  }
+  if (out.source) {
+    let ok = false;
+    try {
+      ok = ['http:', 'https:'].includes(new URL(out.source).protocol);
+    } catch (_) {}
+    if (!ok) errors.push({ name: label, message: 'imageCredit.source لازم يكون رابط http أو https' });
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 // Cleans the «اقتراحات» list. linkKey: 'link' (import: product name) or 'linkedProduct' (admin: id).
 const MAX_SUGGESTIONS = 30;
 function cleanSuggestions(list, { label, errors, linkKey = 'linkedProduct', checkLink = () => true, selfName }) {
@@ -256,6 +278,7 @@ function computeBreakdown(product, linked = new Map()) {
       category: product.category,
       description: product.description,
       image: product.image || undefined,
+      imageCredit: product.imageCredit || undefined,
       status: product.status,
       reviewStatus: product.reviewStatus,
       incomplete: product.incomplete,
@@ -286,4 +309,4 @@ function linkedIds(nodes, out = new Set()) {
   return out;
 }
 
-module.exports = { cleanImage, cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };
+module.exports = { cleanImage, cleanImageCredit, cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };

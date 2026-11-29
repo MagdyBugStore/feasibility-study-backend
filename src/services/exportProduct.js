@@ -61,6 +61,7 @@ async function exportProduct(id, { withLinked = true } = {}) {
       estimate: p.estimate,
       description: p.description || undefined,
       image: p.image || undefined,
+      imageCredit: p.imageCredit || undefined,
     };
     if (p.incomplete) out.incomplete = true;
     if (p.sources && p.sources.length) out.sources = p.sources;

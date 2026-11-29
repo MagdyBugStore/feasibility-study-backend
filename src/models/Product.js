@@ -57,6 +57,14 @@ const productSchema = new mongoose.Schema(
     description: { type: String, default: '' },
     // Product photo: an http(s) URL, or /api/uploads/<file> for one uploaded from the dashboard.
     image: { type: String, trim: true },
+    // Who made the photo and under which license (needed for CC BY / BY-SA), shown under it.
+    imageCredit: {
+      type: new mongoose.Schema(
+        { author: { type: String, trim: true }, license: { type: String, trim: true }, source: { type: String, trim: true } },
+        { _id: false }
+      ),
+      default: undefined,
+    },
     unit: { type: String, required: true, trim: true },
     status: { type: String, enum: ['draft', 'published'], default: 'draft' },
     // Published even though some node does not sum to 100%: the web shows it as "غير مكتمل".

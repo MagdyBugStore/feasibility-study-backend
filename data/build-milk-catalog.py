@@ -624,6 +624,13 @@ for p in products + [milk]:
     if out:
         p["suggestions"] = out
 
+# Product photos: free-license images from Wikimedia Commons, with author / license / source (data/images.json).
+import os
+_images = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "images.json")))
+for p in products + [milk]:
+    if p["name"] in _images:
+        p.update(_images[p["name"]])
+
 # Milk first (tests edit products[0]); links resolve anywhere in the batch.
 body = {"batchId": "milk-supply-chain-2026-11-30", "dryRun": True, "categories": CATS, "products": [milk] + products}
 print(json.dumps(body, ensure_ascii=False, indent=2))

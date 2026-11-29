@@ -353,9 +353,14 @@ describe('price breakdown (standalone mongod)', () => {
     b.products[0].image = 'ftp://bad';
     assert.equal((await api('POST', '/api/products/import', b)).status, 400);
     b.products[0].image = 'https://example.com/milk.jpg';
+    b.products[0].imageCredit = { author: 'X', license: 'CC BY-SA 4.0', source: 'javascript:alert(1)' };
+    assert.equal((await api('POST', '/api/products/import', b)).status, 400);
+    b.products[0].imageCredit = { author: 'X', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Milk.jpg' };
     assert.equal((await api('POST', '/api/products/import', b)).status, 200);
     const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
-    assert.equal((await api('GET', `/api/products/${p._id}/breakdown`)).body.product.image, 'https://example.com/milk.jpg');
+    const head = (await api('GET', `/api/products/${p._id}/breakdown`)).body.product;
+    assert.equal(head.image, 'https://example.com/milk.jpg');
+    assert.equal(head.imageCredit.license, 'CC BY-SA 4.0');
 
     const png = Buffer.from('89504e470d0a1a0a', 'hex');
     const up = (headers) => fetch(`${base}/api/products/${p._id}/image`, { method: 'POST', headers, body: png });

@@ -5,7 +5,7 @@ const Category = require('../models/Category');
 const path = require('path');
 const fs = require('fs/promises');
 const express = require('express');
-const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions, cleanImage } = require('../services/breakdown');
+const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds, cleanSuggestions, cleanImage, cleanImageCredit } = require('../services/breakdown');
 const { linkedTotals } = require('../services/linkedTotals');
 const { endItems, allEndItems } = require('../services/endItems');
 const { exportProduct } = require('../services/exportProduct');
@@ -57,6 +57,7 @@ async function validateBody(body, selfId) {
     category: body.category,
     description: str(body.description),
     image: cleanImage(body.image, label, errors),
+    imageCredit: cleanImageCredit(body.imageCredit, label, errors) || undefined,
     unit: str(body.unit),
     status: body.status || 'draft',
     incomplete: Boolean(body.incomplete),
