@@ -80,9 +80,40 @@ describe('price breakdown (standalone mongod)', () => {
   after(teardown);
   beforeEach(reset);
 
-  test('rejects a missing or wrong token', async () => {
-    assert.equal((await api('POST', '/api/products/import', milkBatch(), null)).status, 401);
+  test('a wrong token is rejected (never silently treated as public)', async () => {
     assert.equal((await api('POST', '/api/products/import', milkBatch(), 'nope')).status, 401);
+  });
+
+  test('public import: no token, new products only, land as draft pending review', async () => {
+    // A visitor adds the whole milk catalog: all new, so it goes in, but as drafts.
+    const r = await api('POST', '/api/products/import', milkBatch(), null);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.batchId, `public:${milk.batchId}`);
+    assert.equal(r.body.review, 'pending');
+    const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
+    assert.deepEqual([p.status, p.reviewStatus, p.submittedBy], ['draft', 'pending', 'public']);
+    assert.equal((await ImportBatch.findOne({ batchId: `public:${milk.batchId}` })).tokenName, 'public');
+    // Not on the public list until reviewed.
+    assert.equal((await api('GET', '/api/products?status=published')).body.length, 0);
+    assert.equal((await api('GET', '/api/products?review=pending')).body.length, milk.products.length);
+
+    // A second visitor batch can't overwrite what exists.
+    const again = await api('POST', '/api/products/import', { ...milkBatch(), batchId: 'other' }, null);
+    assert.equal(again.status, 400);
+    assert.match(again.body.errors[0].message, /الزوار يقدروا يضيفوا منتجات جديدة بس/);
+
+    // Reading a batch still needs a token.
+    assert.equal((await api('GET', `/api/products/import/${encodeURIComponent(`public:${milk.batchId}`)}`, null, null)).status, 401);
+
+    // The owner publishes it from the dashboard: approved.
+    const body = { ...p, category: String(p.category), status: 'published' };
+    const put = await fetch(`${base}/api/products/${p._id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer admin-test-token' },
+      body: JSON.stringify(body),
+    });
+    assert.equal(put.status, 200);
+    assert.equal((await Product.findById(p._id).lean()).reviewStatus, 'approved');
   });
 
   test('dryRun validates the milk tree without writing', async () => {

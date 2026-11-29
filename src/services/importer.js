@@ -158,6 +158,21 @@ async function validateBatch(body) {
   };
 }
 
+// Visitors may only ADD products: never change an existing product or category, and nothing they send
+// goes live before the owner reviews it.
+function applyPublicRules(plan, errors) {
+  if (plan.products.length > MAX_PUBLIC_PRODUCTS)
+    errors.push({ name: 'products', message: `أقصى عدد للزوار ${MAX_PUBLIC_PRODUCTS} منتج في الدفعة` });
+  for (const p of plan.products) {
+    if (plan.existingProducts.has(p.name))
+      errors.push({ name: p.name, message: 'فيه منتج بالاسم ده بالفعل. الزوار يقدروا يضيفوا منتجات جديدة بس، فابعته باسم تاني' });
+    p.status = 'draft';
+    p.reviewStatus = 'pending';
+    p.submittedBy = 'public';
+  }
+  plan.categories = plan.categories.map((c) => (plan.existingCategories.has(c.name) ? { name: c.name } : c));
+}
+
 function linkNames(nodes, out = []) {
   for (const n of nodes) {
     if (n.link) out.push(n.link);
@@ -212,6 +227,10 @@ async function applyPlan(plan, { tokenName, session }) {
       lastImportedAt: now,
     };
     if (p.breakdownDate !== undefined) set.breakdownDate = p.breakdownDate;
+    if (p.reviewStatus) {
+      set.reviewStatus = p.reviewStatus;
+      set.submittedBy = p.submittedBy;
+    }
     if (p.description !== undefined) set.description = p.description;
     if (p.sources !== undefined) set.sources = p.sources;
     const doc = await Product.findOneAndUpdate(
@@ -277,10 +296,16 @@ async function applyPlan(plan, { tokenName, session }) {
   return { created: createdNames.length, updated: updatedNames.length, categoriesCreated };
 }
 
-async function runImport(body, { tokenName = 'unknown' } = {}) {
+const MAX_PUBLIC_PRODUCTS = 50;
+
+async function runImport(body, { tokenName = 'unknown', isPublic = false } = {}) {
   const dryRun = body && (body.dryRun === true || body.dryRun === 'true');
+  // Visitor batches get their own namespace so they can never overwrite a team batch summary.
+  if (isPublic && body && typeof body === 'object' && !Array.isArray(body) && typeof body.batchId === 'string' && body.batchId.trim())
+    body = { ...body, batchId: `public:${body.batchId.trim()}` };
   const batchId = body && typeof body.batchId === 'string' ? body.batchId.trim() : null;
   const { errors, plan } = await validateBatch(body);
+  if (isPublic && plan) applyPublicRules(plan, errors);
 
   if (errors.length) {
     return { status: 400, body: { batchId, dryRun, created: 0, updated: 0, categoriesCreated: 0, errors } };
@@ -314,7 +339,7 @@ async function runImport(body, { tokenName = 'unknown' } = {}) {
   } else {
     counts = await applyPlan(plan, { tokenName });
   }
-  return { status: 200, body: { batchId, dryRun: false, ...counts, errors: [] } };
+  return { status: 200, body: { batchId, dryRun: false, ...counts, ...(isPublic && { review: 'pending' }), errors: [] } };
 }
 
 module.exports = { runImport, validateBatch };

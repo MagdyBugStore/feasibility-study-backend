@@ -6,15 +6,24 @@ no prices or currency anywhere** (fields named `price`, `cost`, `amount`, `egp` 
 
 This API is the only way product data goes in (no seed scripts, no direct DB writes).
 
-## Auth
+## Auth: public, or with a token
 
-Header `X-API-Token: <token>` (or `Authorization: Bearer <token>`). Accepted tokens:
+The import is **open to anyone**. Two ways to send:
 
-- `IMPORT_API_TOKENS="bilal:<tok>,shahab:<tok>"`: one named token per client. Logs and batches store the name only.
-- `IMPORT_API_TOKEN=<tok>`: a single token, logged as `import`.
-- `ADMIN_TOKEN`: logged as `admin`.
+- **Without a token (public / visitors):** anyone can add products. A public submission:
+  - can only **add new** products (a name that already exists is rejected), and never changes an existing category;
+  - always lands as `status: "draft"` with `reviewStatus: "pending"`, so it is **not on the site** until the owner
+    reviews it in the dashboard («للمراجعة») and presses «نشر» (or deletes it);
+  - gets its `batchId` prefixed with `public:`; max 50 products a batch and 10 requests a minute per IP
+    (`IMPORT_PUBLIC_RATE_LIMIT`). The response includes `"review": "pending"`.
+- **With a token** (`X-API-Token: <token>` or `Authorization: Bearer <token>`): imports as before (create or update,
+  published). Tokens:
+  - `IMPORT_API_TOKENS="bilal:<tok>,shahab:<tok>"`: one named token per client. Logs and batches store the name only.
+  - `IMPORT_API_TOKEN=<tok>` (named `import`), `ADMIN_TOKEN` (named `admin`).
+  - A token that is sent but wrong is rejected (401), never treated as public.
 
 Agents on the Zad VPS read their token from `/root/secrets/feasibility-import.env` (`FEASIBILITY_IMPORT_TOKEN`). Never print it.
+Reading a batch summary (`GET /api/products/import/:batchId`) needs a token.
 
 Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
 

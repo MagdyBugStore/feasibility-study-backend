@@ -62,6 +62,8 @@ async function validateBody(body, selfId) {
     breakdown,
     suggestions: cleanSuggestions(body.suggestions, { label, errors, linkKey: 'linkedProduct', checkLink: (v) => found.has(v) }),
   };
+  // Publishing from the dashboard is the owner's review of a visitor submission.
+  if (doc.status === 'published') doc.reviewStatus = 'approved';
   const pub = publishError(doc);
   if (pub) errors.push({ name: label, message: pub });
   return { errors, doc };
@@ -81,6 +83,7 @@ router.get('/', async (req, res) => {
     }
   }
   if (status) q.status = String(status);
+  if (req.query.review) q.reviewStatus = String(req.query.review);
   if (req.query.q) q.name = { $regex: escapeRegex(String(req.query.q).trim()), $options: 'i' };
   if (updatedSince) {
     const d = new Date(String(updatedSince));

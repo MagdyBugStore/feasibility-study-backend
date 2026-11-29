@@ -43,6 +43,19 @@ function requireImportToken(req, res, next) {
   next();
 }
 
+// The import is public: no token = a visitor submission (req.isPublic), reviewed later by the owner.
+// A token that is sent but wrong is still rejected, so a typo never silently becomes a public submission.
+function optionalImportToken(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const given = req.headers['x-api-token'] || (auth.startsWith('Bearer ') ? auth.slice(7) : '');
+  if (!given) {
+    req.tokenName = 'public';
+    req.isPublic = true;
+    return next();
+  }
+  return requireImportToken(req, res, next);
+}
+
 // Small in-memory fixed-window limiter (per client IP), enough for a single pm2 process.
 function rateLimit({ windowMs = 60_000, max = 60 } = {}) {
   const hits = new Map();
@@ -64,4 +77,4 @@ function rateLimit({ windowMs = 60_000, max = 60 } = {}) {
   };
 }
 
-module.exports = { loadTokens, matchToken, requireImportToken, rateLimit };
+module.exports = { loadTokens, matchToken, requireImportToken, optionalImportToken, rateLimit };

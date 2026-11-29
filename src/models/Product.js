@@ -65,6 +65,9 @@ const productSchema = new mongoose.Schema(
     sources: { type: [sourceSchema], default: undefined },
     suggestions: { type: [suggestionSchema], default: undefined },
     breakdown: { type: [nodeSchema], default: [] },
+    // Visitor submissions through the public import: draft + pending until the owner publishes them.
+    reviewStatus: { type: String, enum: ['pending', 'approved'] },
+    submittedBy: { type: String, trim: true },
     lastImportedAt: { type: Date },
     importBatchId: { type: String, trim: true },
   },
