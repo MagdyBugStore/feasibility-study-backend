@@ -152,17 +152,17 @@
         {
           "name": "تصنيع",
           "spec": "بسترة",
-          "percent": 12,
+          "percent": 17,
           "children": [
             {
               "name": "كهرباء البسترة والتبريد",
-              "percent": 40,
+              "percent": 28.24,
               "estimate": true,
               "endReason": "energy"
             },
             {
               "name": "عمالة المصنع",
-              "percent": 35,
+              "percent": 24.71,
               "estimate": true,
               "endReason": "labor"
             },
@@ -170,7 +170,7 @@
               "name": "تحاليل جودة",
               "spec": "دهن، بروتين، عدد بكتيري",
               "leaf": true,
-              "percent": 15,
+              "percent": 10.59,
               "estimate": true,
               "endReason": "service"
             },
@@ -178,25 +178,31 @@
               "name": "غسيل خطوط",
               "spec": "صودا كاوية + حمض نيتريك",
               "leaf": true,
-              "percent": 10,
+              "percent": 7.06,
               "estimate": true,
               "endReason": "raw"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 29.4,
+              "estimate": true,
+              "endReason": "profit"
             }
           ]
         },
         {
           "name": "نقل وتوزيع",
-          "percent": 10,
+          "percent": 12,
           "children": [
             {
               "name": "سولار",
-              "percent": 40,
+              "percent": 33.33,
               "estimate": true,
               "endReason": "energy"
             },
             {
               "name": "إيجار عربية نقل مبردة",
-              "percent": 40,
+              "percent": 33.33,
               "estimate": true,
               "endReason": "rent"
             },
@@ -204,9 +210,15 @@
               "name": "سواق",
               "spec": "سواق واحد",
               "leaf": true,
-              "percent": 20,
+              "percent": 16.67,
               "estimate": true,
               "endReason": "labor"
+            },
+            {
+              "name": "ربح الموزع",
+              "percent": 16.67,
+              "estimate": true,
+              "endReason": "profit"
             }
           ]
         },
@@ -247,24 +259,13 @@
           "endReason": "pending"
         },
         {
-          "name": "هامش ربح",
-          "percent": 10,
+          "name": "بيع بالتجزئة",
+          "spec": "التاجر",
+          "percent": 3,
           "children": [
             {
-              "name": "ربح المصنع",
-              "percent": 50,
-              "estimate": true,
-              "endReason": "profit"
-            },
-            {
               "name": "ربح التاجر",
-              "percent": 30,
-              "estimate": true,
-              "endReason": "profit"
-            },
-            {
-              "name": "ربح الموزع",
-              "percent": 20,
+              "percent": 100,
               "estimate": true,
               "endReason": "profit"
             }
