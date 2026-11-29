@@ -11,6 +11,17 @@ app.use('/api/visit', express.text({ type: 'text/plain', limit: '4kb' })); // se
 
 const requireAdmin = require('./auth');
 app.post('/api/auth/check', requireAdmin, (req, res) => res.json({ ok: true }));
+// Dashboard login: { password } -> { token, expiresAt }. 10 tries per 15 minutes per IP.
+app.post(
+  '/api/auth/login',
+  require('./importAuth').rateLimit({ windowMs: 15 * 60_000, max: Number(process.env.LOGIN_RATE_LIMIT || 10) }),
+  (req, res) => {
+    const { checkDashboardPassword, issueSession } = requireAdmin;
+    if (!process.env.ADMIN_TOKEN) return res.status(500).json({ message: 'ADMIN_TOKEN غير مضبوط على السيرفر' });
+    if (!checkDashboardPassword(req.body && req.body.password)) return res.status(401).json({ message: 'كلمة السر غلط' });
+    res.json(issueSession());
+  }
+);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/categories', requireAdmin, require('./routes/categories'));
 // Bulk import has its own tokens (IMPORT_API_TOKENS / IMPORT_API_TOKEN / ADMIN_TOKEN).
