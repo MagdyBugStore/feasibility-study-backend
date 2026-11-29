@@ -8,7 +8,7 @@ const { ensureSlug } = require('./slug');
 // the current database before the first write, so a batch either fully applies or
 // changes nothing. On a replica set the writes also run inside a transaction.
 
-const { cleanTree, cleanSource, publishError, cleanSuggestions, cleanImage, cleanImageCredit } = require('./breakdown');
+const { cleanTree, cleanSource, publishError, cleanSuggestions, cleanImage, cleanImageCredit, cleanKeywords } = require('./breakdown');
 
 const MAX_PRODUCTS = 2000;
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -131,6 +131,7 @@ async function validateBatch(body) {
       estimate: p.estimate === true || p.estimate === 'true',
       description: p.description == null ? undefined : str(p.description),
       image: cleanImage(p.image, label, errors),
+      keywords: cleanKeywords(p.keywords, label, errors),
       imageCredit: cleanImageCredit(p.imageCredit, label, errors),
       sources: Array.isArray(p.sources)
         ? p.sources.map((s) => cleanSource(s, label, errors)).filter(Boolean)
@@ -235,6 +236,7 @@ async function applyPlan(plan, { tokenName, session }) {
     }
     if (p.description !== undefined) set.description = p.description;
     if (p.image !== undefined) set.image = p.image;
+    if (p.keywords !== undefined) set.keywords = p.keywords;
     if (p.imageCredit !== undefined) set.imageCredit = p.imageCredit || undefined;
     if (p.sources !== undefined) set.sources = p.sources;
     const doc = await Product.findOneAndUpdate(

@@ -57,6 +57,8 @@ const productSchema = new mongoose.Schema(
     slug: { type: String, trim: true, unique: true, sparse: true },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     description: { type: String, default: '' },
+    // Search phrases people use for this product (SEO): meta keywords, JSON-LD, «عمليات بحث مرتبطة».
+    keywords: { type: [String], default: undefined },
     // Product photo: an http(s) URL, or /api/uploads/<file> for one uploaded from the dashboard.
     image: { type: String, trim: true },
     // Who made the photo and under which license (needed for CC BY / BY-SA), shown under it.

@@ -380,6 +380,7 @@ describe('price breakdown (standalone mongod)', () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
     assert.equal(p.slug, 'حليب-بقري-مبستر');
+    assert.ok(p.keywords.includes('تكلفة لتر اللبن'));
     assert.equal((await Product.findOne({ name: 'سماد يوريا 46.5% نيتروجين' }).lean()).slug, 'سماد-يوريا-46-5-نيتروجين');
     // By slug, encoded like a browser sends it.
     const b = (await api('GET', `/api/products/${encodeURIComponent('حليب-بقري-مبستر')}/breakdown`)).body;

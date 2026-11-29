@@ -630,6 +630,11 @@ _images = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
 for p in products + [milk]:
     if p["name"] in _images:
         p.update(_images[p["name"]])
+# Search keywords per product (data/keywords.json, from Google autocomplete, Egypt).
+_keywords = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "keywords.json")))
+for p in products + [milk]:
+    if p["name"] in _keywords:
+        p["keywords"] = _keywords[p["name"]]
 
 # Milk first (tests edit products[0]); links resolve anywhere in the batch.
 body = {"batchId": "milk-supply-chain-2026-11-30", "dryRun": True, "categories": CATS, "products": [milk] + products}

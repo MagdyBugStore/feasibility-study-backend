@@ -170,6 +170,18 @@ function cleanImageCredit(v, label, errors) {
   return Object.keys(out).length ? out : null;
 }
 
+// Search keywords: up to 20 short phrases, trimmed, no duplicates.
+function cleanKeywords(v, label, errors) {
+  if (v == null) return undefined;
+  if (!Array.isArray(v)) {
+    errors.push({ name: label, message: 'keywords لازم تكون array من نصوص' });
+    return undefined;
+  }
+  const out = [...new Set(v.map((k) => str(k).slice(0, 80)).filter(Boolean))];
+  if (out.length > 20) errors.push({ name: label, message: 'أقصى عدد keywords هو 20' });
+  return out.slice(0, 20);
+}
+
 // Cleans the «اقتراحات» list. linkKey: 'link' (import: product name) or 'linkedProduct' (admin: id).
 const MAX_SUGGESTIONS = 30;
 function cleanSuggestions(list, { label, errors, linkKey = 'linkedProduct', checkLink = () => true, selfName }) {
@@ -279,6 +291,7 @@ function computeBreakdown(product, linked = new Map()) {
       category: product.category,
       description: product.description,
       image: product.image || undefined,
+      keywords: product.keywords?.length ? product.keywords : undefined,
       imageCredit: product.imageCredit || undefined,
       status: product.status,
       reviewStatus: product.reviewStatus,
@@ -310,4 +323,4 @@ function linkedIds(nodes, out = new Set()) {
   return out;
 }
 
-module.exports = { cleanImage, cleanImageCredit, cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };
+module.exports = { cleanKeywords, cleanImage, cleanImageCredit, cleanSuggestions, cleanTree, cleanSource, findImbalances, publishError, computeBreakdown, linkedIds, TOLERANCE };
