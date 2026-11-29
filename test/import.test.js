@@ -88,14 +88,14 @@ describe('price breakdown (standalone mongod)', () => {
   test('dryRun validates the milk tree without writing', async () => {
     const r = await api('POST', '/api/products/import', milkBatch({ dryRun: true }));
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual([r.body.dryRun, r.body.created, r.body.errors.length], [true, 1, 0]);
+    assert.deepEqual([r.body.dryRun, r.body.created, r.body.errors.length], [true, milk.products.length, 0]);
     assert.equal(await Product.countDocuments(), 0);
   });
 
   test('milk imports and every percentOfTotal is the product of parent percents', async () => {
     const r = await api('POST', '/api/products/import', milkBatch());
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.created, 1);
+    assert.equal(r.body.created, milk.products.length);
     assert.equal((await ImportBatch.findOne({ batchId: milk.batchId })).tokenName, 'shahab');
 
     const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
@@ -110,22 +110,23 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(conc.percentOfTotal, 14.85);
     assert.equal(conc.percentOfParent, 45);
     assert.deepEqual([conc.spec, conc.quantity, conc.quantityUnit, conc.estimate], ['19% بروتين', 0.45, 'كجم', true]);
-    assert.equal(conc.endReason, 'pending'); // a raw input is not an end
-    assert.equal(b.children.find((n) => n.name === 'دعاية وتسويق').endReason, 'pending');
+    assert.equal(conc.endReason, 'linked'); // continues in «علف مركز 19% بروتين»
+    assert.equal(conc.linkedProduct.name, 'علف مركز 19% بروتين');
+    assert.ok(conc.linkedProduct.completeness > 50);
+    assert.equal(b.children.find((n) => n.name === 'دعاية وتسويق').endReason, undefined); // now broken down
     const milker = raw.children.find((n) => n.name === 'العمالة').children[0];
     assert.equal(milker.endReason, 'labor');
-    // labor 4.95+3.3+4.2+2 + energy 4.8+4 + profit 5+2+3 + rent 5.5+2.31+1.54+4 (rounded child percents)
-    assert.ok(Math.abs(b.completeness - 46.6) < 0.01, String(b.completeness));
+    // Following the links recursively completes far more than the direct ends alone.
+    assert.ok(b.completeness > 85 && b.completeness > b.directCompleteness, `${b.completeness} / ${b.directCompleteness}`);
     const totals = b.endTotals;
     assert.ok(Math.abs(Object.values(totals).reduce((s, x) => s + x, 0) - 100) < 0.05, JSON.stringify(totals));
     assert.ok(Math.abs(totals.labor + totals.energy + totals.rent + totals.profit + totals.scattered - b.completeness) < 0.05);
-    assert.equal(totals.profit, 10);
     assert.equal(raw.endReason, undefined); // only leaves carry a reason
     // Leaves add back up to 100% of the product.
     const leaves = [];
     const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
     walk(b.children);
-    assert.ok(Math.abs(leaves.reduce((s, x) => s + x, 0) - 100) < 1e-6);
+    assert.ok(Math.abs(leaves.reduce((s, x) => s + x, 0) - 100) < 0.01); // each leaf is rounded to 4 decimals
     // No money anywhere in the response.
     assert.doesNotMatch(JSON.stringify(b), /price|cost|egp|جنيه/i);
   });
@@ -133,8 +134,8 @@ describe('price breakdown (standalone mongod)', () => {
   test('re-import is idempotent', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const r = await api('POST', '/api/products/import', milkBatch());
-    assert.deepEqual([r.body.created, r.body.updated], [0, 1]);
-    assert.equal(await Product.countDocuments(), 1);
+    assert.deepEqual([r.body.created, r.body.updated], [0, milk.products.length]);
+    assert.equal(await Product.countDocuments(), milk.products.length);
   });
 
   test('imbalance is rejected for published, nothing written; draft is accepted', async () => {
@@ -233,6 +234,28 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal(del.status, 409);
   });
 
+  test('completeness follows linked products recursively and survives cycles', async () => {
+    const b = linkedBatch();
+    b.products[1].breakdown[0].endReason = 'labor'; // ذرة 60% labor, كسب 40% pending
+    assert.equal((await api('POST', '/api/products/import', b)).status, 200);
+    const milkP = await Product.findOne({ name: 'لبن' }).lean();
+    const r = (await api('GET', `/api/products/${milkP._id}/breakdown`)).body;
+    assert.equal(r.directCompleteness, 0);
+    assert.equal(r.directEndTotals.linked, 100);
+    assert.equal(r.completeness, 60);
+    assert.deepEqual([r.endTotals.labor, r.endTotals.pending, r.endTotals.linked], [60, 40, 0]);
+    assert.equal(r.children[0].children[0].linkedProduct.completeness, 60);
+
+    // Cycle: the feed links back to milk. Must terminate; the looping share stays "linked".
+    const cyc = linkedBatch();
+    cyc.batchId = 'cycle-1';
+    cyc.products[1].breakdown[1] = { name: 'لبن راجع', spec: 'تجربة دوران', leaf: true, percent: 40, link: 'لبن' };
+    assert.equal((await api('POST', '/api/products/import', cyc)).status, 200);
+    const r2 = (await api('GET', `/api/products/${milkP._id}/breakdown`)).body;
+    assert.ok(Math.abs(Object.values(r2.endTotals).reduce((s, x) => s + x, 0) - 100) < 0.05);
+    assert.ok(r2.endTotals.linked > 0);
+  });
+
   test('admin PUT saves an unbalanced draft but refuses to publish it', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const p = await Product.findOne().lean();
@@ -254,7 +277,7 @@ describe('price breakdown (standalone mongod)', () => {
   test('list hides the tree and filters by status', async () => {
     await api('POST', '/api/products/import', milkBatch());
     const all = (await api('GET', '/api/products?status=published')).body;
-    assert.equal(all.length, 1);
+    assert.equal(all.length, milk.products.length);
     assert.equal(all[0].breakdown, undefined);
     assert.equal((await api('GET', '/api/products?status=draft')).body.length, 0);
   });

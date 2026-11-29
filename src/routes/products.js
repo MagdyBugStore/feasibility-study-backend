@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { cleanTree, cleanSource, publishError, computeBreakdown, linkedIds } = require('../services/breakdown');
+const { linkedTotals } = require('../services/linkedTotals');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const truthy = (v) => ['1', 'true', 'yes'].includes(String(v || '').toLowerCase());
@@ -97,7 +98,24 @@ router.get('/:id/breakdown', async (req, res) => {
   const linked = new Map(
     (await Product.find({ _id: { $in: ids } }, 'name unit').lean()).map((l) => [String(l._id), l])
   );
-  res.json(computeBreakdown(p, linked));
+  const out = computeBreakdown(p, linked);
+  // Direct figures count a linked leaf as "linked"; the recursive ones follow it into that product.
+  out.directCompleteness = out.completeness;
+  out.directEndTotals = out.endTotals;
+  const t = await linkedTotals(p);
+  if (t) Object.assign(out, t);
+  // Each linked node also gets that product's own completeness, for the badge.
+  const subs = new Map();
+  for (const id of ids) {
+    const l = linked.get(id);
+    if (l) subs.set(id, (await linkedTotals({ _id: l._id, breakdown: (await Product.findById(id, 'breakdown').lean())?.breakdown }))?.completeness);
+  }
+  const mark = (nodes) => nodes.forEach((n) => {
+    if (n.linkedProduct && subs.has(n.linkedProduct.id)) n.linkedProduct.completeness = subs.get(n.linkedProduct.id);
+    if (n.children) mark(n.children);
+  });
+  mark(out.children);
+  res.json(out);
 });
 
 router.post('/', async (req, res) => {

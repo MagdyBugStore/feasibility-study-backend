@@ -1,9 +1,33 @@
 {
-  "batchId": "milk-breakdown-2026-11-29",
+  "batchId": "milk-supply-chain-2026-11-29",
   "dryRun": true,
   "categories": [
     {
       "name": "ألبان"
+    },
+    {
+      "name": "أعلاف"
+    },
+    {
+      "name": "حبوب"
+    },
+    {
+      "name": "بقوليات"
+    },
+    {
+      "name": "مستلزمات زراعية"
+    },
+    {
+      "name": "تعبئة وتغليف"
+    },
+    {
+      "name": "كيماويات"
+    },
+    {
+      "name": "أدوية بيطرية"
+    },
+    {
+      "name": "خامات صناعية"
     }
   ],
   "products": [
@@ -14,7 +38,7 @@
       "status": "published",
       "breakdownDate": "2026-11",
       "estimate": true,
-      "description": "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإيجار وهامش الربح.",
+      "description": "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإهلاك وهامش الربح.",
       "sources": [
         {
           "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
@@ -36,28 +60,32 @@
                   "percent": 45,
                   "quantity": 0.45,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "link": "علف مركز 19% بروتين"
                 },
                 {
                   "name": "سيلاج ذرة",
                   "percent": 25,
                   "quantity": 1.2,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "link": "سيلاج ذرة"
                 },
                 {
                   "name": "دريس برسيم",
                   "percent": 20,
                   "quantity": 0.3,
                   "quantityUnit": "كجم",
-                  "estimate": true
+                  "estimate": true,
+                  "link": "دريس برسيم"
                 },
                 {
                   "name": "بريمكس أملاح وفيتامينات",
                   "spec": "للأبقار الحلابة",
                   "leaf": true,
                   "percent": 10,
-                  "estimate": true
+                  "estimate": true,
+                  "link": "بريمكس أملاح وفيتامينات للأبقار الحلابة"
                 }
               ]
             },
@@ -90,39 +118,218 @@
                 {
                   "name": "طبيب بيطري",
                   "spec": "زيارة أسبوعية",
-                  "leaf": true,
                   "percent": 40,
-                  "estimate": true
+                  "children": [
+                    {
+                      "name": "أجر الطبيب",
+                      "percent": 70,
+                      "estimate": true,
+                      "endReason": "labor"
+                    },
+                    {
+                      "name": "انتقال الطبيب",
+                      "spec": "بنزين",
+                      "leaf": true,
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "energy"
+                    },
+                    {
+                      "name": "استخدام العيادة والعربية",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "ربح العيادة",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "profit"
+                    }
+                  ]
                 },
                 {
                   "name": "مضاد حيوي لالتهاب الضرع",
                   "spec": "سيفابيرين",
                   "leaf": true,
                   "percent": 25,
-                  "estimate": true
+                  "estimate": true,
+                  "link": "مضاد حيوي سيفابيرين"
                 },
                 {
                   "name": "تحصين الحمى القلاعية",
                   "percent": 20,
-                  "estimate": true
+                  "estimate": true,
+                  "link": "لقاح الحمى القلاعية"
                 },
                 {
                   "name": "مطهر حلمات",
                   "spec": "يود 0.5%",
-                  "leaf": true,
                   "percent": 15,
-                  "estimate": true
+                  "children": [
+                    {
+                      "name": "خامات مطهر مستوردة",
+                      "percent": 40,
+                      "children": [
+                        {
+                          "name": "إنتاج بالخارج",
+                          "percent": 60,
+                          "children": [
+                            {
+                              "name": "خامات المصنع بالخارج",
+                              "spec": "يود وجلسرين، لسه ملهمش شجرة",
+                              "leaf": true,
+                              "percent": 30,
+                              "estimate": true
+                            },
+                            {
+                              "name": "طاقة المصنع",
+                              "spec": "كهرباء ووقود",
+                              "leaf": true,
+                              "percent": 20,
+                              "estimate": true,
+                              "endReason": "energy"
+                            },
+                            {
+                              "name": "استخدام المصنع والمعدات",
+                              "spec": "إهلاك",
+                              "leaf": true,
+                              "percent": 25,
+                              "estimate": true,
+                              "endReason": "rent"
+                            },
+                            {
+                              "name": "عمالة المصنع",
+                              "percent": 10,
+                              "estimate": true,
+                              "endReason": "labor"
+                            },
+                            {
+                              "name": "ربح المنتج",
+                              "percent": 15,
+                              "estimate": true,
+                              "endReason": "profit"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "استيراد وجمارك",
+                          "percent": 40,
+                          "children": [
+                            {
+                              "name": "شحن بحري",
+                              "percent": 45,
+                              "children": [
+                                {
+                                  "name": "استخدام السفينة والحاوية",
+                                  "spec": "نولون",
+                                  "leaf": true,
+                                  "percent": 60,
+                                  "estimate": true,
+                                  "endReason": "rent"
+                                },
+                                {
+                                  "name": "وقود السفينة",
+                                  "spec": "مازوت بحري",
+                                  "leaf": true,
+                                  "percent": 30,
+                                  "estimate": true,
+                                  "endReason": "energy"
+                                },
+                                {
+                                  "name": "طاقم السفينة",
+                                  "percent": 10,
+                                  "estimate": true,
+                                  "endReason": "labor"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "ميناء وتخليص",
+                              "percent": 20,
+                              "children": [
+                                {
+                                  "name": "أرضيات وساحات الميناء",
+                                  "percent": 45,
+                                  "estimate": true,
+                                  "endReason": "rent"
+                                },
+                                {
+                                  "name": "مستخلص جمركي وعمال تفريغ",
+                                  "percent": 40,
+                                  "estimate": true,
+                                  "endReason": "labor"
+                                },
+                                {
+                                  "name": "وقود معدات التفريغ",
+                                  "spec": "سولار وكهرباء",
+                                  "leaf": true,
+                                  "percent": 15,
+                                  "estimate": true,
+                                  "endReason": "energy"
+                                }
+                              ]
+                            },
+                            {
+                              "name": "رسوم جمركية وضرائب",
+                              "spec": "رسوم حكومية، مش من النهايات الخمسة",
+                              "leaf": true,
+                              "percent": 15,
+                              "estimate": true
+                            },
+                            {
+                              "name": "ربح المستورد",
+                              "percent": 20,
+                              "estimate": true,
+                              "endReason": "profit"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "استخدام خلاط وخط التعبئة",
+                      "percent": 20,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "عمالة",
+                      "percent": 15,
+                      "estimate": true,
+                      "endReason": "labor"
+                    },
+                    {
+                      "name": "عبوة بلاستيك",
+                      "spec": "لسه ملهاش شجرة",
+                      "leaf": true,
+                      "percent": 5,
+                      "estimate": true
+                    },
+                    {
+                      "name": "ربح المصنع",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "profit"
+                    },
+                    {
+                      "name": "ربح البائع",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "profit"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "name": "إيجار المزرعة",
+              "name": "إهلاك المزرعة",
               "percent": 10,
               "estimate": true,
               "endReason": "rent"
             },
             {
-              "name": "إيجار المعدات",
+              "name": "إهلاك المعدات",
               "percent": 7,
               "children": [
                 {
@@ -161,16 +368,63 @@
             {
               "name": "تحاليل جودة",
               "spec": "دهن، بروتين، عدد بكتيري",
-              "leaf": true,
               "percent": 10.59,
-              "estimate": true
+              "children": [
+                {
+                  "name": "فني معمل",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "استخدام أجهزة المعمل",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "كهرباء المعمل",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "كواشف ومحاليل",
+                  "spec": "كيماويات معمل، لسه ملهاش شجرة",
+                  "leaf": true,
+                  "percent": 10,
+                  "estimate": true
+                }
+              ]
             },
             {
               "name": "غسيل خطوط",
               "spec": "صودا كاوية + حمض نيتريك",
-              "leaf": true,
               "percent": 7.06,
-              "estimate": true
+              "children": [
+                {
+                  "name": "صودا كاوية",
+                  "spec": "2%",
+                  "leaf": true,
+                  "percent": 60,
+                  "estimate": true,
+                  "link": "صودا كاوية"
+                },
+                {
+                  "name": "حمض نيتريك",
+                  "spec": "1%",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true,
+                  "link": "حمض نيتريك"
+                },
+                {
+                  "name": "مياه وكهرباء الغسيل",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "energy"
+                }
+              ]
             },
             {
               "name": "ربح المصنع",
@@ -191,7 +445,7 @@
               "endReason": "energy"
             },
             {
-              "name": "إيجار عربية نقل مبردة",
+              "name": "إهلاك عربية نقل مبردة",
               "percent": 33.33,
               "estimate": true,
               "endReason": "rent"
@@ -221,7 +475,10 @@
               "spec": "1 لتر متعدد الطبقات",
               "leaf": true,
               "percent": 70,
-              "estimate": true
+              "quantity": 1,
+              "quantityUnit": "كيس",
+              "estimate": true,
+              "link": "كيس بولي إيثيلين 1 لتر متعدد الطبقات"
             },
             {
               "name": "كرتونة",
@@ -230,28 +487,3107 @@
               "percent": 20,
               "quantity": 0.0833,
               "quantityUnit": "كرتونة",
-              "estimate": true
+              "estimate": true,
+              "link": "كرتونة مموجة 5 طبقات"
             },
             {
               "name": "طباعة تاريخ الإنتاج والصلاحية",
               "percent": 10,
-              "estimate": true
+              "children": [
+                {
+                  "name": "استخدام ماكينة الطباعة النافثة",
+                  "percent": 50,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "عامل الخط",
+                  "percent": 34.5,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "حبر الطباعة النافثة",
+                  "spec": "لسه ملوش شجرة",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true
+                },
+                {
+                  "name": "كهرباء الماكينة",
+                  "percent": 0.5,
+                  "estimate": true,
+                  "endReason": "energy"
+                }
+              ]
             }
           ]
         },
         {
           "name": "دعاية وتسويق",
           "percent": 5,
-          "estimate": true
+          "children": [
+            {
+              "name": "إعلانات سوشيال ميديا",
+              "percent": 40,
+              "children": [
+                {
+                  "name": "أجر مصمم ومسوّق",
+                  "percent": 35,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "ربح الوكالة",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "profit"
+                },
+                {
+                  "name": "أجهزة ومكتب الوكالة",
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "كهرباء",
+                  "percent": 5,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "تكلفة الظهور على المنصات",
+                  "spec": "فلوس للمنصة، شركة بالخارج",
+                  "leaf": true,
+                  "percent": 25,
+                  "estimate": true
+                }
+              ]
+            },
+            {
+              "name": "لافتات ومطبوعات",
+              "percent": 20,
+              "children": [
+                {
+                  "name": "استخدام ماكينة الطباعة",
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "عمالة المطبعة",
+                  "percent": 25,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "ورق وخامات طباعة",
+                  "spec": "لسه ملهاش شجرة",
+                  "leaf": true,
+                  "percent": 25,
+                  "estimate": true
+                },
+                {
+                  "name": "كهرباء",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "ربح المطبعة",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "مندوب مبيعات",
+              "spec": "مرتب وعمولة",
+              "leaf": true,
+              "percent": 25,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "عرض في الثلاجة عند البائع",
+              "spec": "تلاجة عرض",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true,
+              "endReason": "rent"
+            }
+          ]
         },
         {
-          "name": "بيع بالتجزئة",
-          "spec": "التاجر",
+          "name": "البائع النهائي",
+          "spec": "سوبر ماركت، هايبر ماركت، بقالة، كشك",
           "percent": 3,
           "children": [
             {
-              "name": "ربح التاجر",
+              "name": "ربح البائع النهائي",
               "percent": 100,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "سماد يوريا 46.5% نيتروجين",
+      "category": "مستلزمات زراعية",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "سماد نيتروجيني بيتصنع في مصر من الغاز الطبيعي.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 75,
+          "children": [
+            {
+              "name": "غاز طبيعي",
+              "spec": "لقيم ووقود الأمونيا",
+              "leaf": true,
+              "percent": 55,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "كهرباء المصنع",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام مصنع الأسمدة",
+              "spec": "إهلاك المصنع والمعدات",
+              "leaf": true,
+              "percent": 17,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "spec": "مهندسين وفنيين وعمال",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تعبئة",
+          "percent": 5,
+          "children": [
+            {
+              "name": "استخدام ماكينة التعبئة",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمال التعبئة",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "شكارة منسوجة بولي بروبلين",
+              "spec": "50 كجم، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 8,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "تريلا",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "البائع النهائي",
+          "spec": "جمعية زراعية أو تاجر مستلزمات",
+          "percent": 12,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "سوبر فوسفات أحادي 15.5%",
+      "category": "مستلزمات زراعية",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "سماد فوسفاتي من خام الفوسفات المصري وحمض الكبريتيك.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 72,
+          "children": [
+            {
+              "name": "خام الفوسفات",
+              "percent": 40,
+              "children": [
+                {
+                  "name": "عمال المناجم",
+                  "percent": 25,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "طاقة التعدين",
+                  "spec": "سولار وكهرباء",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "استخدام معدات التعدين",
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "ربح شركة التعدين",
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "حمض كبريتيك",
+              "spec": "كيماوي، لسه ملوش شجرة",
+              "leaf": true,
+              "percent": 25,
+              "estimate": true
+            },
+            {
+              "name": "طاقة المصنع",
+              "percent": 12,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المصنع",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 6,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 7,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تعبئة",
+          "percent": 5,
+          "children": [
+            {
+              "name": "استخدام ماكينة التعبئة",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمال التعبئة",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "شكارة منسوجة بولي بروبلين",
+              "spec": "50 كجم، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 9,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "تريلا",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "البائع النهائي",
+          "spec": "جمعية زراعية أو تاجر مستلزمات",
+          "percent": 14,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "حبيبات بولي إيثيلين",
+      "category": "خامات صناعية",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "خامة البلاستيك المرن، من مجمعات البتروكيماويات.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "إنتاج بتروكيماويات",
+          "percent": 82,
+          "children": [
+            {
+              "name": "غاز إيثان وغاز طبيعي",
+              "spec": "لقيم المجمع",
+              "leaf": true,
+              "percent": 48,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "كهرباء وبخار",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام مجمع البتروكيماويات",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "مهندسين وفنيين وعمال",
+              "percent": 9,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المنتج",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 8,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر خامات بلاستيك",
+          "percent": 10,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "حبر طباعة فلكسو",
+      "category": "خامات صناعية",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "حبر طباعة الأكياس، أغلبه مستورد.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "إنتاج بالخارج",
+          "percent": 55,
+          "children": [
+            {
+              "name": "خامات المصنع بالخارج",
+              "spec": "صبغات وراتنجات، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 30,
+              "estimate": true
+            },
+            {
+              "name": "طاقة المصنع",
+              "spec": "كهرباء ووقود",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المصنع والمعدات",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 25,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المنتج",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "استيراد وجمارك",
+          "percent": 30,
+          "children": [
+            {
+              "name": "شحن بحري",
+              "percent": 45,
+              "children": [
+                {
+                  "name": "استخدام السفينة والحاوية",
+                  "spec": "نولون",
+                  "leaf": true,
+                  "percent": 60,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "وقود السفينة",
+                  "spec": "مازوت بحري",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "طاقم السفينة",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "labor"
+                }
+              ]
+            },
+            {
+              "name": "ميناء وتخليص",
+              "percent": 20,
+              "children": [
+                {
+                  "name": "أرضيات وساحات الميناء",
+                  "percent": 45,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "مستخلص جمركي وعمال تفريغ",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "وقود معدات التفريغ",
+                  "spec": "سولار وكهرباء",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "energy"
+                }
+              ]
+            },
+            {
+              "name": "رسوم جمركية وضرائب",
+              "spec": "رسوم حكومية، مش من النهايات الخمسة",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true
+            },
+            {
+              "name": "ربح المستورد",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "موزع محلي",
+          "percent": 15,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "كيس بولي إيثيلين 1 لتر متعدد الطبقات",
+      "category": "تعبئة وتغليف",
+      "unit": "كيس",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "كيس اللبن المبستر.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 85,
+          "children": [
+            {
+              "name": "حبيبات بولي إيثيلين",
+              "percent": 55,
+              "estimate": true,
+              "link": "حبيبات بولي إيثيلين"
+            },
+            {
+              "name": "حبر طباعة",
+              "percent": 6,
+              "estimate": true,
+              "link": "حبر طباعة فلكسو"
+            },
+            {
+              "name": "كهرباء ماكينات النفخ والطباعة",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام خط النفخ والطباعة",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 12,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمال الخط",
+              "percent": 9,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 8,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 7,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر مستلزمات تعبئة",
+          "percent": 8,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ورق كرافت للكرتون",
+      "category": "خامات صناعية",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "ورق من الدشت المعاد تدويره.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 70,
+          "children": [
+            {
+              "name": "ورق دشت",
+              "percent": 35,
+              "children": [
+                {
+                  "name": "جمّاعين وفرز",
+                  "percent": 60,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "مخازن الفرز",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "ربح تاجر الدشت",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "بخار وكهرباء",
+              "percent": 25,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام ماكينة الورق",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر ورق",
+          "percent": 20,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "كرتونة مموجة 5 طبقات",
+      "category": "تعبئة وتغليف",
+      "unit": "كرتونة",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "كرتونة تسع 12 كيس لبن.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 80,
+          "children": [
+            {
+              "name": "ورق كرافت",
+              "percent": 50,
+              "estimate": true,
+              "link": "ورق كرافت للكرتون"
+            },
+            {
+              "name": "نشا لاصق",
+              "spec": "لاصق طبقات الكرتون",
+              "leaf": true,
+              "percent": 0.8,
+              "estimate": true
+            },
+            {
+              "name": "كهرباء وبخار",
+              "percent": 12,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام ماكينة الكوروجيتور",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 14.2,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 8,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر مستلزمات تعبئة",
+          "percent": 12,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "قمح",
+      "category": "حبوب",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "قمح محلي.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "زراعة",
+          "percent": 85,
+          "children": [
+            {
+              "name": "استخدام الأرض",
+              "spec": "قيمة استخدام الفدان",
+              "leaf": true,
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "استخدام الجرار والمعدات الزراعية",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سولار الميكنة والري",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "عمالة زراعية",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "سماد يوريا",
+              "percent": 12,
+              "estimate": true,
+              "link": "سماد يوريا 46.5% نيتروجين"
+            },
+            {
+              "name": "سماد سوبر فوسفات",
+              "percent": 5,
+              "estimate": true,
+              "link": "سوبر فوسفات أحادي 15.5%"
+            },
+            {
+              "name": "تقاوي",
+              "spec": "تقاوي قمح معتمدة، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true
+            },
+            {
+              "name": "ربح المزارع",
+              "percent": 8,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 5,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر حبوب",
+          "percent": 10,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ذرة صفراء",
+      "category": "حبوب",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "أغلبها مستورد (أرجنتين، البرازيل، أوكرانيا).",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "زراعة بالخارج",
+          "percent": 55,
+          "children": [
+            {
+              "name": "استخدام الأرض",
+              "spec": "قيمة استخدام الفدان",
+              "leaf": true,
+              "percent": 28,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "استخدام الجرار والمعدات الزراعية",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سولار الميكنة والري",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "عمالة زراعية",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "سماد يوريا",
+              "percent": 14,
+              "estimate": true,
+              "link": "سماد يوريا 46.5% نيتروجين"
+            },
+            {
+              "name": "تقاوي",
+              "spec": "تقاوي ذرة هجين، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true
+            },
+            {
+              "name": "ربح المزارع",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "استيراد وجمارك",
+          "percent": 30,
+          "children": [
+            {
+              "name": "شحن بحري",
+              "percent": 45,
+              "children": [
+                {
+                  "name": "استخدام السفينة والحاوية",
+                  "spec": "نولون",
+                  "leaf": true,
+                  "percent": 60,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "وقود السفينة",
+                  "spec": "مازوت بحري",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "طاقم السفينة",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "labor"
+                }
+              ]
+            },
+            {
+              "name": "ميناء وتخليص",
+              "percent": 20,
+              "children": [
+                {
+                  "name": "أرضيات وساحات الميناء",
+                  "percent": 45,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "مستخلص جمركي وعمال تفريغ",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "وقود معدات التفريغ",
+                  "spec": "سولار وكهرباء",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "energy"
+                }
+              ]
+            },
+            {
+              "name": "رسوم جمركية وضرائب",
+              "spec": "رسوم حكومية، مش من النهايات الخمسة",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true
+            },
+            {
+              "name": "ربح المستورد",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر حبوب",
+          "spec": "صوامع",
+          "percent": 15,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "كسب فول الصويا 44% بروتين",
+      "category": "بقوليات",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "ناتج عصر فول الصويا المستورد.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "زراعة الصويا بالخارج",
+          "percent": 45,
+          "children": [
+            {
+              "name": "استخدام الأرض",
+              "spec": "قيمة استخدام الفدان",
+              "leaf": true,
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "استخدام الجرار والمعدات الزراعية",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سولار الميكنة والري",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "عمالة زراعية",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "سماد سوبر فوسفات",
+              "percent": 10,
+              "estimate": true,
+              "link": "سوبر فوسفات أحادي 15.5%"
+            },
+            {
+              "name": "تقاوي",
+              "spec": "تقاوي صويا، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true
+            },
+            {
+              "name": "ربح المزارع",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "عصر واستخلاص",
+          "percent": 20,
+          "children": [
+            {
+              "name": "طاقة المعصرة",
+              "spec": "بخار وكهرباء",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المعصرة",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المعصرة",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المعصرة",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "profit"
+            },
+            {
+              "name": "هكسان مذيب",
+              "spec": "كيماوي، لسه ملوش شجرة",
+              "leaf": true,
+              "percent": 5,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "استيراد وجمارك",
+          "percent": 25,
+          "children": [
+            {
+              "name": "شحن بحري",
+              "percent": 45,
+              "children": [
+                {
+                  "name": "استخدام السفينة والحاوية",
+                  "spec": "نولون",
+                  "leaf": true,
+                  "percent": 60,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "وقود السفينة",
+                  "spec": "مازوت بحري",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "طاقم السفينة",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "labor"
+                }
+              ]
+            },
+            {
+              "name": "ميناء وتخليص",
+              "percent": 20,
+              "children": [
+                {
+                  "name": "أرضيات وساحات الميناء",
+                  "percent": 45,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "مستخلص جمركي وعمال تفريغ",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "وقود معدات التفريغ",
+                  "spec": "سولار وكهرباء",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "energy"
+                }
+              ]
+            },
+            {
+              "name": "رسوم جمركية وضرائب",
+              "spec": "رسوم حكومية، مش من النهايات الخمسة",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true
+            },
+            {
+              "name": "ربح المستورد",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر أعلاف",
+          "percent": 10,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "نخالة قمح",
+      "category": "أعلاف",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "ناتج طحن القمح في المطاحن.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "طحن",
+          "percent": 70,
+          "children": [
+            {
+              "name": "قمح",
+              "spec": "نصيب النخالة من القمح",
+              "leaf": true,
+              "percent": 50,
+              "estimate": true,
+              "link": "قمح"
+            },
+            {
+              "name": "كهرباء المطحن",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المطحن",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 15,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المطحن",
+              "percent": 7,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المطحن",
+              "percent": 8,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر أعلاف",
+          "percent": 20,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "بريمكس أملاح وفيتامينات للأبقار الحلابة",
+      "category": "أعلاف",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "فيتامينات وأملاح معدنية، أغلبها مستورد.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "فيتامينات وأملاح مستوردة",
+          "percent": 50,
+          "children": [
+            {
+              "name": "إنتاج بالخارج",
+              "percent": 55,
+              "children": [
+                {
+                  "name": "خامات المصنع بالخارج",
+                  "spec": "خامات كيماوية بالخارج، لسه ملهاش شجرة",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true
+                },
+                {
+                  "name": "طاقة المصنع",
+                  "spec": "كهرباء ووقود",
+                  "leaf": true,
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "استخدام المصنع والمعدات",
+                  "spec": "إهلاك",
+                  "leaf": true,
+                  "percent": 25,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "عمالة المصنع",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "ربح المنتج",
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "استيراد وجمارك",
+              "percent": 45,
+              "children": [
+                {
+                  "name": "شحن بحري",
+                  "percent": 45,
+                  "children": [
+                    {
+                      "name": "استخدام السفينة والحاوية",
+                      "spec": "نولون",
+                      "leaf": true,
+                      "percent": 60,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "وقود السفينة",
+                      "spec": "مازوت بحري",
+                      "leaf": true,
+                      "percent": 30,
+                      "estimate": true,
+                      "endReason": "energy"
+                    },
+                    {
+                      "name": "طاقم السفينة",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "labor"
+                    }
+                  ]
+                },
+                {
+                  "name": "ميناء وتخليص",
+                  "percent": 20,
+                  "children": [
+                    {
+                      "name": "أرضيات وساحات الميناء",
+                      "percent": 45,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "مستخلص جمركي وعمال تفريغ",
+                      "percent": 40,
+                      "estimate": true,
+                      "endReason": "labor"
+                    },
+                    {
+                      "name": "وقود معدات التفريغ",
+                      "spec": "سولار وكهرباء",
+                      "leaf": true,
+                      "percent": 15,
+                      "estimate": true,
+                      "endReason": "energy"
+                    }
+                  ]
+                },
+                {
+                  "name": "رسوم جمركية وضرائب",
+                  "spec": "رسوم حكومية، مش من النهايات الخمسة",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true
+                },
+                {
+                  "name": "ربح المستورد",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "خلط وتعبئة محلي",
+          "percent": 25,
+          "children": [
+            {
+              "name": "استخدام الخلاط والمصنع",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة",
+              "percent": 25,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 5,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر أعلاف",
+          "percent": 20,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "علف مركز 19% بروتين",
+      "category": "أعلاف",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "علف مصنّع للأبقار الحلابة.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "خامات العلف",
+          "percent": 75,
+          "children": [
+            {
+              "name": "ذرة صفراء",
+              "spec": "مجروشة",
+              "leaf": true,
+              "percent": 55,
+              "quantity": 0.52,
+              "quantityUnit": "كجم",
+              "estimate": true,
+              "link": "ذرة صفراء"
+            },
+            {
+              "name": "كسب فول الصويا",
+              "spec": "44% بروتين",
+              "leaf": true,
+              "percent": 25,
+              "quantity": 0.25,
+              "quantityUnit": "كجم",
+              "estimate": true,
+              "link": "كسب فول الصويا 44% بروتين"
+            },
+            {
+              "name": "نخالة قمح",
+              "percent": 15,
+              "quantity": 0.18,
+              "quantityUnit": "كجم",
+              "estimate": true,
+              "link": "نخالة قمح"
+            },
+            {
+              "name": "بريمكس",
+              "percent": 2,
+              "quantity": 0.01,
+              "quantityUnit": "كجم",
+              "estimate": true,
+              "link": "بريمكس أملاح وفيتامينات للأبقار الحلابة"
+            },
+            {
+              "name": "حجر جيري وملح طعام",
+              "spec": "خامات معدنية، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 3,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "تصنيع (مصنع علف)",
+          "percent": 13,
+          "children": [
+            {
+              "name": "كهرباء وبخار",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المصنع",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 5,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر أعلاف",
+          "percent": 7,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "سيلاج ذرة",
+      "category": "أعلاف",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "ذرة علف كاملة مقطعة ومخمّرة في المزرعة.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "زراعة ذرة علف",
+          "percent": 60,
+          "children": [
+            {
+              "name": "استخدام الأرض",
+              "spec": "قيمة استخدام الفدان",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "استخدام الجرار والمعدات الزراعية",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سولار الميكنة والري",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "عمالة زراعية",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "سماد يوريا",
+              "percent": 15,
+              "estimate": true,
+              "link": "سماد يوريا 46.5% نيتروجين"
+            },
+            {
+              "name": "تقاوي",
+              "spec": "تقاوي ذرة علف، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true
+            },
+            {
+              "name": "ربح المزارع",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "حصاد وتقطيع وكبس",
+          "percent": 30,
+          "children": [
+            {
+              "name": "سولار",
+              "percent": 35,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام الفرّامة والجرار",
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة",
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "غطا نايلون السيلاج",
+              "spec": "بولي إيثيلين، لسه ملوش شجرة",
+              "leaf": true,
+              "percent": 10,
+              "estimate": true
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "جرار ومقطورة",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "دريس برسيم",
+      "category": "أعلاف",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "برسيم مجفف ومكبوس.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "زراعة برسيم",
+          "percent": 65,
+          "children": [
+            {
+              "name": "استخدام الأرض",
+              "spec": "قيمة استخدام الفدان",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "استخدام الجرار والمعدات الزراعية",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سولار الميكنة والري",
+              "percent": 13,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "عمالة زراعية",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "سماد سوبر فوسفات",
+              "percent": 10,
+              "estimate": true,
+              "link": "سوبر فوسفات أحادي 15.5%"
+            },
+            {
+              "name": "تقاوي",
+              "spec": "تقاوي برسيم، لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 8,
+              "estimate": true
+            },
+            {
+              "name": "ربح المزارع",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تجفيف وكبس",
+          "percent": 20,
+          "children": [
+            {
+              "name": "سولار المكبس",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المكبس",
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة",
+              "percent": 35,
+              "estimate": true,
+              "endReason": "labor"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 15,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "صودا كاوية",
+      "category": "كيماويات",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "بتتصنع بالتحليل الكهربي لمحلول الملح.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 75,
+          "children": [
+            {
+              "name": "كهرباء التحليل الكهربي",
+              "percent": 45,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ملح خام",
+              "percent": 10,
+              "children": [
+                {
+                  "name": "عمال الملاحات",
+                  "percent": 40,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "طاقة",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "استخدام الملاحات",
+                  "percent": 25,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "ربح الملاحة",
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "استخدام المصنع",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية كيماويات",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر كيماويات",
+          "percent": 15,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "حمض نيتريك",
+      "category": "كيماويات",
+      "unit": "كيلو",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "بيتصنع من الأمونيا (غاز طبيعي).",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "تصنيع",
+          "percent": 75,
+          "children": [
+            {
+              "name": "غاز طبيعي",
+              "spec": "لقيم الأمونيا",
+              "leaf": true,
+              "percent": 50,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "كهرباء",
+              "percent": 8,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المصنع",
+              "spec": "إهلاك",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة المصنع",
+              "percent": 8,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 14,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية كيماويات",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "تاجر كيماويات",
+          "percent": 15,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "مضاد حيوي سيفابيرين",
+      "category": "أدوية بيطرية",
+      "unit": "أنبوبة",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "حقن داخل الضرع لعلاج التهاب الضرع.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "مادة فعالة مستوردة",
+          "percent": 35,
+          "children": [
+            {
+              "name": "إنتاج بالخارج",
+              "percent": 60,
+              "children": [
+                {
+                  "name": "خامات المصنع بالخارج",
+                  "spec": "خامات تخمير وكيماويات، لسه ملهاش شجرة",
+                  "leaf": true,
+                  "percent": 30,
+                  "estimate": true
+                },
+                {
+                  "name": "طاقة المصنع",
+                  "spec": "كهرباء ووقود",
+                  "leaf": true,
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "energy"
+                },
+                {
+                  "name": "استخدام المصنع والمعدات",
+                  "spec": "إهلاك",
+                  "leaf": true,
+                  "percent": 25,
+                  "estimate": true,
+                  "endReason": "rent"
+                },
+                {
+                  "name": "عمالة المصنع",
+                  "percent": 10,
+                  "estimate": true,
+                  "endReason": "labor"
+                },
+                {
+                  "name": "ربح المنتج",
+                  "percent": 15,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            },
+            {
+              "name": "استيراد وجمارك",
+              "percent": 40,
+              "children": [
+                {
+                  "name": "شحن بحري",
+                  "percent": 45,
+                  "children": [
+                    {
+                      "name": "استخدام السفينة والحاوية",
+                      "spec": "نولون",
+                      "leaf": true,
+                      "percent": 60,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "وقود السفينة",
+                      "spec": "مازوت بحري",
+                      "leaf": true,
+                      "percent": 30,
+                      "estimate": true,
+                      "endReason": "energy"
+                    },
+                    {
+                      "name": "طاقم السفينة",
+                      "percent": 10,
+                      "estimate": true,
+                      "endReason": "labor"
+                    }
+                  ]
+                },
+                {
+                  "name": "ميناء وتخليص",
+                  "percent": 20,
+                  "children": [
+                    {
+                      "name": "أرضيات وساحات الميناء",
+                      "percent": 45,
+                      "estimate": true,
+                      "endReason": "rent"
+                    },
+                    {
+                      "name": "مستخلص جمركي وعمال تفريغ",
+                      "percent": 40,
+                      "estimate": true,
+                      "endReason": "labor"
+                    },
+                    {
+                      "name": "وقود معدات التفريغ",
+                      "spec": "سولار وكهرباء",
+                      "leaf": true,
+                      "percent": 15,
+                      "estimate": true,
+                      "endReason": "energy"
+                    }
+                  ]
+                },
+                {
+                  "name": "رسوم جمركية وضرائب",
+                  "spec": "رسوم حكومية، مش من النهايات الخمسة",
+                  "leaf": true,
+                  "percent": 15,
+                  "estimate": true
+                },
+                {
+                  "name": "ربح المستورد",
+                  "percent": 20,
+                  "estimate": true,
+                  "endReason": "profit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "تصنيع وتعبئة محلي",
+          "percent": 30,
+          "children": [
+            {
+              "name": "استخدام المصنع وخط التعبئة",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة",
+              "percent": 25,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "أنبوبة حقن بلاستيك",
+              "spec": "لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 10,
+              "estimate": true
+            },
+            {
+              "name": "ربح المصنع",
+              "percent": 25,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 5,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية نقل",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "البائع النهائي",
+          "spec": "صيدلية بيطرية",
+          "percent": 30,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "لقاح الحمى القلاعية",
+      "category": "أدوية بيطرية",
+      "unit": "جرعة",
+      "status": "published",
+      "breakdownDate": "2026-11",
+      "estimate": true,
+      "description": "لقاح ثلاثي العترات، إنتاج محلي.",
+      "sources": [
+        {
+          "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
+        }
+      ],
+      "breakdown": [
+        {
+          "name": "إنتاج اللقاح",
+          "percent": 75,
+          "children": [
+            {
+              "name": "أطباء وفنيين",
+              "percent": 25,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء وتبريد",
+              "percent": 15,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام المعامل وغرف التبريد",
+              "percent": 30,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "بيئات زرع ومواد مساعدة",
+              "spec": "لسه ملهاش شجرة",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true
+            },
+            {
+              "name": "هامش المنتج",
+              "percent": 10,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "نقل وتوزيع",
+          "percent": 10,
+          "children": [
+            {
+              "name": "سولار",
+              "spec": "وقود العربية",
+              "leaf": true,
+              "percent": 40,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "استخدام عربية النقل",
+              "spec": "عربية مبرّدة",
+              "leaf": true,
+              "percent": 35,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "سواق",
+              "spec": "سواق واحد",
+              "leaf": true,
+              "percent": 20,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "ربح الناقل",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "profit"
+            }
+          ]
+        },
+        {
+          "name": "البائع النهائي",
+          "spec": "مديرية الطب البيطري أو صيدلية",
+          "percent": 15,
+          "children": [
+            {
+              "name": "استخدام المخزن أو المحل",
+              "spec": "مستأجر أو مملوك",
+              "leaf": true,
+              "percent": 32,
+              "estimate": true,
+              "endReason": "rent"
+            },
+            {
+              "name": "عمالة البيع والتحميل",
+              "percent": 23,
+              "estimate": true,
+              "endReason": "labor"
+            },
+            {
+              "name": "كهرباء المخزن",
+              "percent": 5,
+              "estimate": true,
+              "endReason": "energy"
+            },
+            {
+              "name": "ربح التاجر",
+              "percent": 40,
               "estimate": true,
               "endReason": "profit"
             }
