@@ -73,8 +73,9 @@ const batch8 = require('./seed-batch8');
 const batch9 = require('./seed-batch9');
 const batch10 = require('./seed-batch10');
 const batch11 = require('./seed-batch11');
-const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES, batch3.CATEGORIES, batch4.CATEGORIES, batch5.CATEGORIES, batch6.CATEGORIES, batch7.CATEGORIES, batch8.CATEGORIES, batch9.CATEGORIES, batch10.CATEGORIES, batch11.CATEGORIES);
-const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS, batch3.PRODUCTS, batch4.PRODUCTS, batch5.PRODUCTS, batch6.PRODUCTS, batch7.PRODUCTS, batch8.PRODUCTS, batch9.PRODUCTS, batch10.PRODUCTS, batch11.PRODUCTS);
+const batch12 = require('./seed-batch12');
+const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES, batch3.CATEGORIES, batch4.CATEGORIES, batch5.CATEGORIES, batch6.CATEGORIES, batch7.CATEGORIES, batch8.CATEGORIES, batch9.CATEGORIES, batch10.CATEGORIES, batch11.CATEGORIES, batch12.CATEGORIES);
+const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS, batch3.PRODUCTS, batch4.PRODUCTS, batch5.PRODUCTS, batch6.PRODUCTS, batch7.PRODUCTS, batch8.PRODUCTS, batch9.PRODUCTS, batch10.PRODUCTS, batch11.PRODUCTS, batch12.PRODUCTS);
 
 async function run() {
   await mongoose.connect(process.env.MONGO_URI);
