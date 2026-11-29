@@ -38,7 +38,7 @@
       "status": "published",
       "breakdownDate": "2026-11",
       "estimate": true,
-      "description": "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإهلاك وهامش الربح.",
+      "description": "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإهلاك.",
       "sources": [
         {
           "note": "نسب تقديرية من صاحب المشروع، نوفمبر 2026"
@@ -142,9 +142,11 @@
                     },
                     {
                       "name": "ربح العيادة",
+                      "spec": "عائد صاحب العمل",
+                      "leaf": true,
                       "percent": 10,
                       "estimate": true,
-                      "endReason": "profit"
+                      "endReason": "labor"
                     }
                   ]
                 },
@@ -206,9 +208,11 @@
                             },
                             {
                               "name": "ربح المنتج",
+                              "spec": "عائد صاحب العمل",
+                              "leaf": true,
                               "percent": 15,
                               "estimate": true,
-                              "endReason": "profit"
+                              "endReason": "labor"
                             }
                           ]
                         },
@@ -279,9 +283,11 @@
                             },
                             {
                               "name": "ربح المستورد",
+                              "spec": "عائد صاحب العمل",
+                              "leaf": true,
                               "percent": 20,
                               "estimate": true,
-                              "endReason": "profit"
+                              "endReason": "labor"
                             }
                           ]
                         }
@@ -308,15 +314,19 @@
                     },
                     {
                       "name": "ربح المصنع",
+                      "spec": "عائد صاحب العمل",
+                      "leaf": true,
                       "percent": 10,
                       "estimate": true,
-                      "endReason": "profit"
+                      "endReason": "labor"
                     },
                     {
                       "name": "ربح البائع",
+                      "spec": "عائد صاحب العمل",
+                      "leaf": true,
                       "percent": 10,
                       "estimate": true,
-                      "endReason": "profit"
+                      "endReason": "labor"
                     }
                   ]
                 }
@@ -428,9 +438,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 29.4,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -460,9 +472,11 @@
             },
             {
               "name": "ربح الموزع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 16.67,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -539,9 +553,11 @@
                 },
                 {
                   "name": "ربح الوكالة",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 20,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 },
                 {
                   "name": "أجهزة ومكتب الوكالة",
@@ -595,9 +611,11 @@
                 },
                 {
                   "name": "ربح المطبعة",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 10,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -626,9 +644,11 @@
           "children": [
             {
               "name": "ربح البائع النهائي",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 100,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -684,9 +704,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -745,9 +767,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -778,9 +802,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -830,9 +856,11 @@
                 },
                 {
                   "name": "ربح شركة التعدين",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 15,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -865,9 +893,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 7,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -926,9 +956,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -959,9 +991,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1015,9 +1049,11 @@
             },
             {
               "name": "ربح المنتج",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 13,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1051,9 +1087,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1083,9 +1121,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1140,9 +1180,11 @@
             },
             {
               "name": "ربح المنتج",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1213,9 +1255,11 @@
             },
             {
               "name": "ربح المستورد",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1245,9 +1289,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1305,9 +1351,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 8,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1341,9 +1389,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1373,9 +1423,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1417,9 +1469,11 @@
                 },
                 {
                   "name": "ربح تاجر الدشت",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 20,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -1445,9 +1499,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 10,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1481,9 +1537,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1513,9 +1571,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1574,9 +1634,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 13,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1610,9 +1672,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1642,9 +1706,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1715,9 +1781,11 @@
             },
             {
               "name": "ربح المزارع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 8,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1751,9 +1819,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1783,9 +1853,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -1850,9 +1922,11 @@
             },
             {
               "name": "ربح المزارع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 13,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1923,9 +1997,11 @@
             },
             {
               "name": "ربح المستورد",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -1956,9 +2032,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2023,9 +2101,11 @@
             },
             {
               "name": "ربح المزارع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2057,9 +2137,11 @@
             },
             {
               "name": "ربح المعصرة",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             },
             {
               "name": "هكسان مذيب",
@@ -2137,9 +2219,11 @@
             },
             {
               "name": "ربح المستورد",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2169,9 +2253,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2225,9 +2311,11 @@
             },
             {
               "name": "ربح المطحن",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 8,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2261,9 +2349,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2293,9 +2383,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2354,9 +2446,11 @@
                 },
                 {
                   "name": "ربح المنتج",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 15,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -2427,9 +2521,11 @@
                 },
                 {
                   "name": "ربح المستورد",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 20,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             }
@@ -2459,9 +2555,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 30,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2495,9 +2593,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2527,9 +2627,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2624,9 +2726,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 20,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2660,9 +2764,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2692,9 +2798,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2759,9 +2867,11 @@
             },
             {
               "name": "ربح المزارع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2826,9 +2936,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -2893,9 +3005,11 @@
             },
             {
               "name": "ربح المزارع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -2953,9 +3067,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -3009,9 +3125,11 @@
                 },
                 {
                   "name": "ربح الملاحة",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 15,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -3031,9 +3149,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 15,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3067,9 +3187,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3099,9 +3221,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -3155,9 +3279,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 14,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3191,9 +3317,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3223,9 +3351,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -3284,9 +3414,11 @@
                 },
                 {
                   "name": "ربح المنتج",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 15,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             },
@@ -3357,9 +3489,11 @@
                 },
                 {
                   "name": "ربح المستورد",
+                  "spec": "عائد صاحب العمل",
+                  "leaf": true,
                   "percent": 20,
                   "estimate": true,
-                  "endReason": "profit"
+                  "endReason": "labor"
                 }
               ]
             }
@@ -3396,9 +3530,11 @@
             },
             {
               "name": "ربح المصنع",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 25,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3432,9 +3568,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3465,9 +3603,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }
@@ -3518,9 +3658,11 @@
             },
             {
               "name": "هامش المنتج",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 10,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3554,9 +3696,11 @@
             },
             {
               "name": "ربح الناقل",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 5,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         },
@@ -3587,9 +3731,11 @@
             },
             {
               "name": "ربح التاجر",
+              "spec": "عائد صاحب العمل",
+              "leaf": true,
               "percent": 40,
               "estimate": true,
-              "endReason": "profit"
+              "endReason": "labor"
             }
           ]
         }

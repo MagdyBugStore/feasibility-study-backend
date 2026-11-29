@@ -50,30 +50,30 @@ Limits: 1MB body, 60 requests a minute per IP (`IMPORT_RATE_LIMIT`).
 | `quantity` + `quantityUnit` | optional | physical amount per one product unit, e.g. `0.45` `كجم` per لتر |
 | `leaf` | optional | `true` = exact detailed item: must have `spec`, cannot have `children` |
 | `estimate` | optional | `true` = estimated number (inherits the product's `estimate` if omitted). Shown on the site only inside the source popover |
-| `endReason` | leaves only | `labor`, `energy`, `profit` or `rent` (see below). Rejected on a node that has `children` |
+| `endReason` | leaves only | `labor`, `energy` or `rent` (see below; `profit` = `labor`). Rejected on a node that has `children` |
 | `source` | optional | `{ url, title, date, note }`, url must be http/https |
 | `link` | optional | name of another product (in the batch or DB) that has its own breakdown. Browsing only: it never changes this product's math |
 | `children` | optional | sub-nodes; array order is the display order |
 
 ### `endReason` (leaves only): where a branch may END
 
-A branch may end for only 5 reasons. Every other leaf is **not an end**: the site shows it as
+A branch may end for only 4 reasons. Every other leaf is **not an end**: the site shows it as
 «لسه محتاج تفصيل» with a dashed outline, until it is broken down further.
 
 | value | label | how it is set |
 |---|---|---|
-| `labor` | أجر عمالة | stored: direct human work (عامل حلب، سواق، عمالة المصنع) |
+| `labor` | أجر عمالة | stored: direct human work (عامل حلب، سواق، عمالة المصنع), **and profit**: «ربح المصنع / الموزع / البائع» is the owner's return for their work, so it is `labor` with spec «عائد صاحب العمل» |
 | `energy` | طاقة | stored: electricity, diesel, gas, fuel |
-| `profit` | هامش ربح | stored: a party's profit, inside that party's own stage |
 | `rent` | إهلاك | stored: the use of ANY equipment or place (land, farm, barn, factory, shop, warehouse, machine, tank, vehicle, fridge…), rented or owned (owned = depreciation). Never broken down further |
 | `scattered` | مشتّت | **derived, never sent**: the item is under `SCATTER_THRESHOLD` (default 1) % of its direct parent. Wins over any other reason |
 | `linked` | له تفصيل منفصل | **derived**: the leaf has `link`; it continues in that product's tree (not an end) |
 | `pending` | لسه محتاج تفصيل | **derived**: any other leaf (no reason or a non-end item such as feed, medicines, packaging) |
 
-The import API accepts `endReason` only as `labor`, `energy`, `profit` or `rent`; anything else is rejected.
+The import API accepts `endReason` only as `labor`, `energy` or `rent`; anything else is rejected.
+For backward compatibility `profit` is still accepted and stored as `labor`. There is no profit segment in `endTotals`.
 
 The breakdown endpoint also returns `completeness`: the share of the product (%) whose branches reach a
-valid end (labor, energy, profit, rent, scattered). The site shows it as «72% مكتمل التفصيل».
+valid end (labor, energy, rent, scattered). The site shows it as «72% مكتمل التفصيل».
 It follows `link` **recursively**: a linked leaf's share is split the way the linked product's own price
 is split, so the parts of a linked product that reach a valid end count toward the parent. Cycles are
 guarded (the looping share stays `linked`). `directCompleteness` / `directEndTotals` give the figures

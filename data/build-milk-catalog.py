@@ -3,7 +3,7 @@
 
 Run:  python3 data/build-milk-catalog.py > data/milk-import.json
 Every percent is the share of the DIRECT parent. Every number is an estimate (estimate: true).
-Branches end only in labor / energy / rent / profit (scattered < 1% is automatic). Anything that
+Branches end only in labor (incl. profit = owner's return) / energy / rent (scattered < 1% is automatic). Anything that
 cannot end yet is left without endReason and shows as «لسه محتاج تفصيل», with the reason in its spec.
 """
 import json
@@ -25,7 +25,8 @@ def leaf(name, pct, reason=None, spec=None, qty=None, qu=None):
 def L(name, pct, spec=None, **kw): return leaf(name, pct, "labor", spec, **kw)
 def E(name, pct, spec=None, **kw): return leaf(name, pct, "energy", spec, **kw)
 def R(name, pct, spec=None, **kw): return leaf(name, pct, "rent", spec, **kw)
-def P(name, pct, spec=None, **kw): return leaf(name, pct, "profit", spec, **kw)
+# Profit is the owner's return for their work: it ends as labor.
+def P(name, pct, spec=None, **kw): return leaf(name, pct, "labor", "عائد صاحب العمل", **kw)
 def TODO(name, pct, why, **kw): return leaf(name, pct, None, why, **kw)  # pending, reason in spec
 
 def link(name, pct, product, spec=None, **kw):
@@ -284,7 +285,7 @@ products = [
 
 # ---------- milk ----------
 milk = product("حليب بقري مبستر", "ألبان", "لتر",
-    "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإهلاك وهامش الربح.", [
+    "توزيع سعر لتر الحليب البقري المبستر على مراحل سلسلة القيمة، لحد أجر العمالة والطاقة والإهلاك.", [
     G("حليب خام", 55, [
         G("الأعلاف", 60, [
             link("علف مركز", 45, "علف مركز 19% بروتين", "19% بروتين", qty=0.45, qu="كجم"),

@@ -1,9 +1,11 @@
 // Why a branch may END at a leaf.
-//   Stored (set by hand / import): labor, energy, profit, rent.
+//   Stored (set by hand / import): labor, energy, rent. Profit is the owner's return for their
+//   work, so it counts as labor (an incoming 'profit' is converted to 'labor').
 //   Derived (never stored): scattered (< SCATTER_THRESHOLD % of the direct parent, wins over
 //   everything), linked (continues in another product's tree), pending (not an end yet).
-const END_REASONS = ['labor', 'energy', 'profit', 'rent'];
-const VALID_ENDS = ['labor', 'energy', 'profit', 'rent', 'scattered'];
+const END_REASONS = ['labor', 'energy', 'rent'];
+const ALIASES = { profit: 'labor' };
+const VALID_ENDS = ['labor', 'energy', 'rent', 'scattered'];
 
 const scatterThreshold = () => {
   const t = Number(process.env.SCATTER_THRESHOLD);
@@ -14,8 +16,9 @@ const scatterThreshold = () => {
 function leafReason(n, threshold = scatterThreshold()) {
   if (Number(n.percent) < threshold) return 'scattered';
   if (n.linkedProduct) return 'linked';
-  if (END_REASONS.includes(n.endReason)) return n.endReason;
+  const r = ALIASES[n.endReason] || n.endReason;
+  if (END_REASONS.includes(r)) return r;
   return 'pending';
 }
 
-module.exports = { END_REASONS, VALID_ENDS, scatterThreshold, leafReason };
+module.exports = { END_REASONS, ALIASES, VALID_ENDS, scatterThreshold, leafReason };

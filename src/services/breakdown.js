@@ -2,7 +2,7 @@
 // (share of parent, share of the whole product, children sum and gap).
 // Percentages only; nothing here knows about money.
 
-const { END_REASONS, VALID_ENDS, scatterThreshold, leafReason } = require('./endReasons');
+const { END_REASONS, ALIASES, VALID_ENDS, scatterThreshold, leafReason } = require('./endReasons');
 
 const MAX_DEPTH = 8;
 const MAX_NODES = 1000;
@@ -104,7 +104,8 @@ function cleanTree(nodes, { label, errors, linkKey = 'linkedProduct', checkLink 
           });
         if (hasKids) errors.push({ name: label, message: `${at}: البند الدقيق (leaf) ما ينفعش يكون تحته بنود` });
       }
-      const reason = str(n.endReason);
+      const given = str(n.endReason);
+      const reason = ALIASES[given] || given; // backward compatibility: profit -> labor
       if (reason) {
         if (!END_REASONS.includes(reason))
           errors.push({
@@ -154,7 +155,7 @@ function computeBreakdown(product, linked = new Map()) {
   const threshold = scatterThreshold();
   let completeness = 0;
   // Share of the product per effective end type of its leaves.
-  const endTotals = { labor: 0, energy: 0, rent: 0, profit: 0, scattered: 0, linked: 0, pending: 0 };
+  const endTotals = { labor: 0, energy: 0, rent: 0, scattered: 0, linked: 0, pending: 0 };
   const build = (list, parentTotal, path, inheritedEstimate) =>
     [...list]
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))

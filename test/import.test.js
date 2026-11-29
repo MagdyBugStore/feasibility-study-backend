@@ -120,8 +120,11 @@ describe('price breakdown (standalone mongod)', () => {
     assert.ok(b.completeness > 85 && b.completeness > b.directCompleteness, `${b.completeness} / ${b.directCompleteness}`);
     const totals = b.endTotals;
     assert.ok(Math.abs(Object.values(totals).reduce((s, x) => s + x, 0) - 100) < 0.05, JSON.stringify(totals));
-    assert.ok(Math.abs(totals.labor + totals.energy + totals.rent + totals.profit + totals.scattered - b.completeness) < 0.05);
+    assert.ok(Math.abs(totals.labor + totals.energy + totals.rent + totals.scattered - b.completeness) < 0.05);
     assert.equal(raw.endReason, undefined); // only leaves carry a reason
+    const seller = b.children.find((n) => n.name === 'البائع النهائي').children[0];
+    assert.deepEqual([seller.name, seller.spec, seller.endReason], ['ربح البائع النهائي', 'عائد صاحب العمل', 'labor']);
+    assert.equal(totals.profit, undefined); // profit is not an end type any more
     // Leaves add back up to 100% of the product.
     const leaves = [];
     const walk = (ns) => ns.forEach((n) => (n.children ? walk(n.children) : leaves.push(n.percentOfTotal)));
@@ -163,7 +166,7 @@ describe('price breakdown (standalone mongod)', () => {
     assert.match(r.body.errors.map((e) => e.message).join('\n'), /أعلاف: بند دقيق \(leaf\) من غير مواصفة/);
   });
 
-  test('endReason: only labor/energy/profit stored, leaves only, missing means pending', async () => {
+  test('endReason: only labor/energy/rent stored (profit -> labor), leaves only, missing means pending', async () => {
     const bad = milkBatch();
     bad.products[0].breakdown[0].children[0].children[0].endReason = 'raw';
     bad.products[0].breakdown[1].endReason = 'labor'; // تصنيع has children
@@ -193,8 +196,10 @@ describe('price breakdown (standalone mongod)', () => {
       }],
     };
     assert.equal((await api('POST', '/api/products/import', { ...batch, products: [{ ...batch.products[0], breakdown: [{ ...batch.products[0].breakdown[0], children: [batch.products[0].breakdown[0].children[0], { ...batch.products[0].breakdown[0].children[1], endReason: 'scattered' }] }] }] })).status, 400);
+    batch.products[0].breakdown[0].children[0].endReason = 'profit'; // old value, converted to labor
     assert.equal((await api('POST', '/api/products/import', batch)).status, 200);
     const p = await Product.findOne({ name: 'منتج تجربة' }).lean();
+    assert.equal(p.breakdown[0].children[0].endReason, 'labor');
     const b = (await api('GET', `/api/products/${p._id}/breakdown`)).body;
     assert.deepEqual(b.children[0].children.map((n) => n.endReason), ['labor', 'scattered']);
     assert.equal(b.completeness, 100);

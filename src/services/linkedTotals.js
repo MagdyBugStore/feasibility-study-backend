@@ -3,7 +3,7 @@
 const Product = require('../models/Product');
 const { VALID_ENDS, scatterThreshold, leafReason } = require('./endReasons');
 
-const KEYS = ['labor', 'energy', 'rent', 'profit', 'scattered', 'linked', 'pending'];
+const KEYS = ['labor', 'energy', 'rent', 'scattered', 'linked', 'pending'];
 const MAX_DEPTH = 12;
 const empty = () => Object.fromEntries(KEYS.map((k) => [k, 0]));
 const round = (n) => Math.round(n * 100) / 100;
