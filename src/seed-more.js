@@ -11,7 +11,7 @@ const E = (name, percent) => ({ kind: 'energy', name, percent });
 const O = (name, percent) => ({ kind: 'other', name, percent });
 const P = (name, percent) => ({ kind: 'product', ref: name, percent });
 
-const CATEGORIES = [
+const BASE_CATEGORIES = [
   { name: 'حبوب', description: 'الذرة والقمح والأرز', order: 2 },
   { name: 'أعلاف', description: 'خلطات تغذية الماشية والدواجن', order: 4 },
   { name: 'دواجن وبيض', description: 'الفراخ اللاحمة والبيض', order: 6 },
@@ -19,7 +19,7 @@ const CATEGORIES = [
 ];
 
 // الترتيب مهم: كل منتج بعد المنتجات اللي بيعتمد عليها
-const PRODUCTS = [
+const BASE_PRODUCTS = [
   {
     name: 'قمح', category: 'حبوب',
     description: 'قمح مصري (موسم 2025/2026). تكلفة الفدان 32-37 ألف جنيه تقريبا، وإنتاجية 18-20 أردب. النسب محسوبة من منتصف نطاق كل بند: إيجار 13.5 ألف، تقاوي 2.75، أسمدة 5.5، مبيدات 1.5، حرث وتسوية 3، ري وسولار وعمالة 4.5، حصاد ودراس ونقل 3.75 (الإجمالي 34.5 ألف).',
@@ -61,6 +61,11 @@ const PRODUCTS = [
     components: [P('دقيق بلدي (استخراج 82%)', 60), L('خراط وفران وعامل عجن', 20), E('سولار وغاز للفرن', 8), O('خميرة وملح', 4), L('نقل من المطحنة للمخبز', 3), O('ضرائب ودمغة وفوارغ', 5)],
   },
 ];
+
+// الدفعة التانية (سكر، زيوت، أسمنت، حديد، غزل، أرز، مكرونة، ألبان)
+const batch2 = require('./seed-batch2');
+const CATEGORIES = BASE_CATEGORIES.concat(batch2.CATEGORIES);
+const PRODUCTS = BASE_PRODUCTS.concat(batch2.PRODUCTS);
 
 async function run() {
   await mongoose.connect(process.env.MONGO_URI);
