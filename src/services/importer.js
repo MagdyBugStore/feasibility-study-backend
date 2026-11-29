@@ -158,15 +158,14 @@ async function validateBatch(body) {
   };
 }
 
-// Visitors may only ADD products: never change an existing product or category, and nothing they send
-// goes live before the owner reviews it.
+// Visitors may only ADD products: never change an existing product or category. What they send goes
+// live as sent (published by default), marked reviewStatus 'pending' so the owner can review it later.
 function applyPublicRules(plan, errors) {
   if (plan.products.length > MAX_PUBLIC_PRODUCTS)
     errors.push({ name: 'products', message: `أقصى عدد للزوار ${MAX_PUBLIC_PRODUCTS} منتج في الدفعة` });
   for (const p of plan.products) {
     if (plan.existingProducts.has(p.name))
       errors.push({ name: p.name, message: 'فيه منتج بالاسم ده بالفعل. الزوار يقدروا يضيفوا منتجات جديدة بس، فابعته باسم تاني' });
-    p.status = 'draft';
     p.reviewStatus = 'pending';
     p.submittedBy = 'public';
   }

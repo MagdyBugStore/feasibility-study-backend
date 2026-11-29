@@ -12,8 +12,9 @@ The import is **open to anyone**. Two ways to send:
 
 - **Without a token (public / visitors):** anyone can add products. A public submission:
   - can only **add new** products (a name that already exists is rejected), and never changes an existing category;
-  - always lands as `status: "draft"` with `reviewStatus: "pending"`, so it is **not on the site** until the owner
-    reviews it in the dashboard («للمراجعة») and presses «نشر» (or deletes it);
+  - is **published right away** (same rules as everyone: a published product must balance), and is marked
+    `reviewStatus: "pending"`. The page shows «مضاف من زائر، لسه ما اتراجعش», and the owner reviews it later in the
+    dashboard («للمراجعة»): «نشر» approves it, «حذف المنتج» removes it;
   - gets its `batchId` prefixed with `public:`; max 50 products a batch and 10 requests a minute per IP
     (`IMPORT_PUBLIC_RATE_LIMIT`). The response includes `"review": "pending"`.
 - **With a token** (`X-API-Token: <token>` or `Authorization: Bearer <token>`): imports as before (create or update,

@@ -242,6 +242,7 @@ function computeBreakdown(product, linked = new Map()) {
       category: product.category,
       description: product.description,
       status: product.status,
+      reviewStatus: product.reviewStatus,
       incomplete: product.incomplete,
       breakdownDate: product.breakdownDate,
       estimate: product.estimate,

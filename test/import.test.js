@@ -84,17 +84,18 @@ describe('price breakdown (standalone mongod)', () => {
     assert.equal((await api('POST', '/api/products/import', milkBatch(), 'nope')).status, 401);
   });
 
-  test('public import: no token, new products only, land as draft pending review', async () => {
-    // A visitor adds the whole milk catalog: all new, so it goes in, but as drafts.
+  test('public import: no token, new products only, published right away, marked for review', async () => {
+    // A visitor adds the whole milk catalog: all new, so it goes in and is live straight away.
     const r = await api('POST', '/api/products/import', milkBatch(), null);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.batchId, `public:${milk.batchId}`);
     assert.equal(r.body.review, 'pending');
     const p = await Product.findOne({ name: 'حليب بقري مبستر' }).lean();
-    assert.deepEqual([p.status, p.reviewStatus, p.submittedBy], ['draft', 'pending', 'public']);
+    assert.deepEqual([p.status, p.reviewStatus, p.submittedBy], ['published', 'pending', 'public']);
     assert.equal((await ImportBatch.findOne({ batchId: `public:${milk.batchId}` })).tokenName, 'public');
-    // Not on the public list until reviewed.
-    assert.equal((await api('GET', '/api/products?status=published')).body.length, 0);
+    // On the site now, and also in the owner's review list.
+    assert.equal((await api('GET', '/api/products?status=published')).body.length, milk.products.length);
+    assert.equal((await api('GET', `/api/products/${p._id}/breakdown`)).body.product.reviewStatus, 'pending');
     assert.equal((await api('GET', '/api/products?review=pending')).body.length, milk.products.length);
 
     // A second visitor batch can't overwrite what exists.
